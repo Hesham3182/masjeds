@@ -9531,12 +9531,11 @@ function v6SupUnblock() {
 .mqf-audio audio{display:none}
 .mqf-arow{display:flex;align-items:center;gap:7px}
 .mqf-play{width:32px;height:32px;border-radius:50%;border:0;background:var(--btn);color:inherit;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;font-size:12px;line-height:1;padding:0}
-.mqf-seek{position:relative;flex:1;height:32px;display:flex;align-items:center;touch-action:none;cursor:pointer}
-.mqf-seek .mqf-track{position:absolute;left:0;right:0;height:4px;border-radius:99px;background:var(--trk)}
-.mqf-seek .mqf-fill{position:absolute;left:0;height:4px;border-radius:99px;background:var(--bar);width:0}
-.mqf-seek .mqf-knob{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--bar);left:0;margin-left:-6px;box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:none}
+.mqf-wave{position:relative;flex:1;height:34px;display:flex;align-items:center;gap:2px;touch-action:none;cursor:pointer;padding:0 1px;overflow:hidden}
+.mqf-wave span{flex:1 1 0;min-width:1.5px;border-radius:2px;background:var(--trk);transition:background .1s linear}
+.mqf-wave span.on{background:var(--bar)}
 .mqf-rate{border:0;background:var(--btn);color:inherit;border-radius:8px;font-size:10px;font-weight:800;padding:4px 6px;flex:none;cursor:pointer;font-family:'Cairo',sans-serif;min-width:30px}
-.mqf-tline{display:flex;justify-content:flex-end;padding:0 2px}
+.mqf-tline{display:flex;justify-content:space-between;align-items:center;padding:0 2px;gap:6px}
 .mqf-time{font-size:10px;opacity:.8;font-variant-numeric:tabular-nums;letter-spacing:.2px;direction:ltr;unicode-bidi:isolate}
 .mqf-audio .mqf-arow{display:flex;align-items:center;gap:6px;font-size:11px;opacity:.88}
 .mqf-audio .mqf-arow svg{width:13px;height:13px;fill:currentColor}
@@ -9950,6 +9949,18 @@ html.dark #mqfLock h3{color:#e8eef4}
     return html + '</div>';
   }
 
+  function waveBarsHTML(m){
+    var w = m && m.wave, n = 40, html = '';
+    if(!w || !w.length){
+      w = [];
+      for(var i = 0; i < n; i++) w.push(26 + Math.round(22 * Math.abs(Math.sin(i * 1.7 + 0.6))));
+    }
+    for(var j = 0; j < w.length; j++){
+      var h = Math.max(8, Math.min(100, Number(w[j]) || 0));
+      html += '<span style="height:' + h + '%"></span>';
+    }
+    return html;
+  }
   function bubble(m){
     var mine = m.dev === dev(), pend = !!m._pending;
     var mark = mine ? (pend ? CLOCK_HTML : tickHTML(m, S.mid)) : '';
@@ -9967,10 +9978,10 @@ html.dark #mqfLock h3{color:#e8eef4}
       inner = '<div class="mqf-b">' + q + '<div class="mqf-audio" data-aud="' + esc(m.id) + '">' +
         '<div class="mqf-arow">' +
           '<button class="mqf-play" type="button" data-play="' + esc(m.id) + '" aria-label="تشغيل">▶</button>' +
-          '<div class="mqf-seek"><span class="mqf-track"></span><span class="mqf-fill"></span><span class="mqf-knob"></span></div>' +
-          '<button class="mqf-rate" type="button" data-rate="' + esc(m.id) + '">1×</button>' +
+          '<div class="mqf-wave" data-wave="' + esc(m.id) + '">' + waveBarsHTML(m) + '</div>' +
         '</div>' +
-        '<div class="mqf-tline"><span class="mqf-time">0:00 / ' + esc(m.dur || '0:00') + '</span></div>' +
+        '<div class="mqf-tline"><span class="mqf-time">0:00 / ' + esc(m.dur || '0:00') + '</span>' +
+        '<button class="mqf-rate" type="button" data-rate="' + esc(m.id) + '">1×</button></div>' +
         '<audio preload="metadata" src="' + m.data + '"></audio></div>' + t + '</div>';
     } else {
       inner = '<div class="mqf-b">' + q + esc(m.text || '') + t + '</div>';
@@ -9990,6 +10001,7 @@ html.dark #mqfLock h3{color:#e8eef4}
     S.msgs.forEach(function(m){
       var d = fmtDay(m.ts);
       if(d !== lastDay){ plan.push({ k: 'd:' + d, html: '<div class="mqf-day"><span>' + d + '</span></div>' }); lastDay = d; }
+      if(m.type === 'audio') ensureWave(m);
       plan.push({ k: 'm:' + m.id, html: bubble(m) });
     });
     qLoad(mid).forEach(function(p){
@@ -10294,7 +10306,7 @@ html.dark #mqfLock h3{color:#e8eef4}
   var sw = null;
   bodyEl.addEventListener('touchstart', function(e){
     try {
-      if(e.target.closest && e.target.closest('.mqf-seek,.mqf-play,.mqf-rate,.mqf-audio')) return;
+      if(e.target.closest && e.target.closest('.mqf-wave,.mqf-play,.mqf-rate,.mqf-audio')) return;
       var el = e.target.closest && e.target.closest('.mqf-msg');
       if(!el || e.touches.length !== 1) return;
       var t = e.touches[0];
@@ -10415,11 +10427,11 @@ html.dark #mqfLock h3{color:#e8eef4}
     var a = new Audio(), url = URL.createObjectURL(f);
     a.onloadedmetadata = function(){
       var s = Math.round(a.duration || 0), dur = Math.floor(s/60) + ':' + pad(s%60);
-      readDataURL(f).then(function(d){ push({ type:'audio', data:d, dur:dur }); }).catch(function(){ toast('مش قادر أقرأ الملف'); });
+      readDataURL(f).then(function(d){ waveFromBlob(f, function(w){ push({ type:'audio', data:d, dur:dur, wave:w || null }); }); }).catch(function(){ toast('مش قادر أقرأ الملف'); });
       URL.revokeObjectURL(url);
     };
     a.onerror = function(){
-      readDataURL(f).then(function(d){ push({ type:'audio', data:d, dur:'' }); }).catch(function(){ toast('مش قادر أقرأ الملف'); });
+      readDataURL(f).then(function(d){ waveFromBlob(f, function(w){ push({ type:'audio', data:d, dur:'', wave:w || null }); }); }).catch(function(){ toast('مش قادر أقرأ الملف'); });
       URL.revokeObjectURL(url);
     };
     a.src = url;
@@ -10484,8 +10496,9 @@ html.dark #mqfLock h3{color:#e8eef4}
       var blob = new Blob(r.chunks, { type: r.mr.mimeType || 'audio/webm' });
       if(!blob.size){ toast('مفيش صوت اتسجل — جرّب تاني'); return; }
       if(blob.size > 450000){ toast('التسجيل طويل — جرّب تسجيل أقصر'); return; }
-      readDataURL(blob).then(function(d){ push({ type:'audio', data: d, dur: dur }); })
-        .catch(function(){ toast('مش قادر أحفظ التسجيل'); });
+      readDataURL(blob).then(function(d){
+        waveFromBlob(blob, function(w){ push({ type:'audio', data: d, dur: dur, wave: w || null }); });
+      }).catch(function(){ toast('مش قادر أحفظ التسجيل'); });
     });
   }
   var permEl = $id('mqfPerm');
@@ -10609,7 +10622,7 @@ html.dark #mqfLock h3{color:#e8eef4}
     try {
       var el = e.target.closest && e.target.closest('.mqf-msg');
       if(!el || e.touches.length !== 1) return;
-      if(e.target.closest('button,audio,img,.mqf-seek')) return;
+      if(e.target.closest('button,audio,img,.mqf-wave')) return;
       lpMoved = false;
       clearTimeout(lpTimer);
       var id = el.getAttribute('data-id');
@@ -10621,7 +10634,51 @@ html.dark #mqfLock h3{color:#e8eef4}
   bodyEl.addEventListener('touchmove', function(){ lpMoved = true; clearTimeout(lpTimer); }, { passive: true });
   bodyEl.addEventListener('touchend', function(){ clearTimeout(lpTimer); }, { passive: true });
 
-  /* ===== مشغل الصوت (شريط سحب) ===== */
+  /* ===== مشغل الصوت (موجة زي واتساب) ===== */
+  function peaksFromBuffer(buf, n){
+    try {
+      var ch = buf.getChannelData(0), len = ch.length;
+      if(!len) return null;
+      var step = Math.max(1, Math.floor(len / n)), out = [];
+      for(var i = 0; i < n; i++){
+        var st = i * step, en = Math.min(len, st + step), mx = 0;
+        for(var j = st; j < en; j += 2){ var v = ch[j] < 0 ? -ch[j] : ch[j]; if(v > mx) mx = v; }
+        out.push(Math.max(8, Math.min(100, Math.round(mx * 118))));
+      }
+      return out;
+    } catch(e){ return null; }
+  }
+  var waveCtx = null;
+  function waveFromBlob(blob, cb){
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC || !blob){ cb(null); return; }
+      if(!waveCtx) waveCtx = new AC();
+      var ctx = waveCtx;
+      if(ctx.state === 'suspended'){ try { ctx.resume(); } catch(e){} }
+      var done = false;
+      var fin = function(w){ if(done) return; done = true; cb(w); };
+      if(!blob.arrayBuffer){ fin(null); return; }
+      blob.arrayBuffer().then(function(ab){
+        try { ctx.decodeAudioData(ab, function(buf){ fin(peaksFromBuffer(buf, 40)); }, function(){ fin(null); }); }
+        catch(e){ fin(null); }
+      }).catch(function(){ fin(null); });
+    } catch(e){ cb(null); }
+  }
+  var waveAsked = {};
+  function ensureWave(m){
+    if(!m || m.type !== 'audio' || (m.wave && m.wave.length) || waveAsked[m.id]) return;
+    waveAsked[m.id] = 1;
+    var blob = null;
+    try { blob = dataToBlob(m.data); } catch(e){ return; }
+    waveFromBlob(blob, function(w){
+      if(!w || !w.length) return;
+      m.wave = w;
+      var d = db();
+      if(d && S.mid) d.ref('masjeds_forums/' + S.mid + '/messages/' + m.id + '/wave').set(w).catch(function(){});
+      if(S.open && S.mid) render();
+    });
+  }
   var AUD_RATE = {};
   function fmtSec(x){ x = Math.max(0, Math.round(x || 0)); var m = Math.floor(x / 60), r = x % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
   function audHost(el){ return (el && el.closest) ? el.closest('.mqf-audio') : null; }
@@ -10630,26 +10687,34 @@ html.dark #mqfLock h3{color:#e8eef4}
     var a = host.querySelector('audio'); if(!a) return;
     var dur = isFinite(a.duration) ? a.duration : 0;
     var pct = dur ? Math.min(100, (a.currentTime / dur) * 100) : 0;
-    var fill = host.querySelector('.mqf-fill'), knob = host.querySelector('.mqf-knob'),
-        tm = host.querySelector('.mqf-time'), pb = host.querySelector('.mqf-play');
-    if(fill) fill.style.width = pct + '%';
-    if(knob) knob.style.left = pct + '%';
+    var tm = host.querySelector('.mqf-time'), pb = host.querySelector('.mqf-play');
+    var bars = host.querySelectorAll('.mqf-wave span');
+    if(bars && bars.length){
+      var onN = Math.round((pct / 100) * bars.length);
+      for(var i = 0; i < bars.length; i++){
+        var want = i < onN;
+        if(bars[i].classList.contains('on') !== want) bars[i].classList.toggle('on', want);
+      }
+    }
     if(tm) tm.textContent = fmtSec(a.currentTime) + ' / ' + fmtSec(dur);
     if(pb) pb.textContent = a.paused ? '▶' : '❚❚';
   }
   function seekTo(host, clientX){
-    var bar = host && host.querySelector('.mqf-seek'), a = host && host.querySelector('audio');
+    var bar = host && host.querySelector('.mqf-wave'), a = host && host.querySelector('audio');
     if(!bar || !a) return;
     var r = bar.getBoundingClientRect();
     if(!r.width) return;
-    var pct = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+    var rtl = true;
+    try { rtl = (getComputedStyle(bar).direction === 'rtl'); } catch(e){}
+    var pct = rtl ? ((r.right - clientX) / r.width) : ((clientX - r.left) / r.width);
+    pct = Math.min(1, Math.max(0, pct));
     var dur = isFinite(a.duration) ? a.duration : 0;
     if(dur) a.currentTime = pct * dur;
     paintAudio(host);
   }
   var seekHost = null;
   bodyEl.addEventListener('touchstart', function(e){
-    var bar = e.target.closest && e.target.closest('.mqf-seek');
+    var bar = e.target.closest && e.target.closest('.mqf-wave');
     if(!bar) return;
     seekHost = audHost(bar);
     if(e.cancelable) e.preventDefault();
@@ -10663,7 +10728,7 @@ html.dark #mqfLock h3{color:#e8eef4}
   bodyEl.addEventListener('touchend', function(){ seekHost = null; }, { passive: true });
   bodyEl.addEventListener('touchcancel', function(){ seekHost = null; }, { passive: true });
   bodyEl.addEventListener('mousedown', function(e){
-    var bar = e.target.closest && e.target.closest('.mqf-seek');
+    var bar = e.target.closest && e.target.closest('.mqf-wave');
     if(!bar) return;
     e.preventDefault();
     var h = audHost(bar);
@@ -10899,7 +10964,6 @@ html.dark #mqfLock h3{color:#e8eef4}
     for(var i = 0; i < S.msgs.length; i++){
       var m = S.msgs[i];
       if(!m || !m.id || m.dev === dev()) continue;
-      if(m.type === 'audio') continue;
       if(m.readBy && m.readBy[me]) continue;
       var el = document.getElementById('mqfMsg_' + m.id);
       if(!el) continue;
@@ -10920,31 +10984,41 @@ html.dark #mqfLock h3{color:#e8eef4}
     var m = msgById(id), pop = $id('mqfTkPop'), bd = $id('mqfTkBody');
     if(!m || !pop || !bd) return;
     var isAudio = (m.type === 'audio');
-    var marks = isAudio ? (m.heardBy || {}) : (m.readBy || {});
-    var dl = m.deliveredTo || {};
+    var rb = m.readBy || {}, hb = m.heardBy || {}, dl = m.deliveredTo || {};
     var others = peersOf(S.mid).filter(function(o){ return o.dev !== m.dev; });
-    var read = [], deliv = [], not = [];
-    others.forEach(function(o){
-      var k = dk(o.dev);
-      if(marks[k]) read.push(o.name);
-      else if(dl[k]) deliv.push(o.name);
-      else not.push(o.name);
-    });
     var hd = pop.querySelector('h4 span');
     if(hd) hd.textContent = isAudio ? 'حالة الاستماع' : 'حالة القراءة';
-    var lbl = isAudio ? 'سمعها' : 'شافها';
     var h = '';
     if(!others.length){
       h = '<div class="mqf-tkr"><span class="mqf-tkn">مفيش مشرفين تانيين على المسجد ده لسه — الرسالة محفوظة على السيرفر وبس.</span></div>';
+    } else if(isAudio){
+      var heard = [], seenOnly = [], notSeen = [];
+      others.forEach(function(o){
+        var k = dk(o.dev);
+        if(hb[k]) heard.push(o.name);
+        else if(rb[k]) seenOnly.push(o.name);
+        else notSeen.push(o.name);
+      });
+      h += '<div class="mqf-tkr read"><span class="mqf-tki">' + TK_TWO + '</span><span class="mqf-tkn"><b>سمعها (' + heard.length + '):</b> ' + (heard.length ? esc(heard.join('، ')) : 'محدش لسه') + '</span></div>';
+      h += '<div class="mqf-tkr"><span class="mqf-tki">' + TK_ONE + '</span><span class="mqf-tkn"><b>شافها بس ما سمعهاش (' + seenOnly.length + '):</b> ' + (seenOnly.length ? esc(seenOnly.join('، ')) : 'مفيش') + '</span></div>';
+      h += '<div class="mqf-tkr"><span class="mqf-tki">' + TK_ONE + '</span><span class="mqf-tkn"><b>لسه ما شافوهاش (' + notSeen.length + '):</b> ' + (notSeen.length ? esc(notSeen.join('، ')) : 'كلهم شافوها 👌') + '</span></div>';
     } else {
-      h += '<div class="mqf-tkr read"><span class="mqf-tki">' + TK_TWO + '</span><span class="mqf-tkn"><b>' + lbl + ' (' + read.length + '):</b> ' + (read.length ? esc(read.join('، ')) : 'محدش لسه') + '</span></div>';
+      var read = [], deliv = [], not = [];
+      others.forEach(function(o){
+        var k = dk(o.dev);
+        if(rb[k]) read.push(o.name);
+        else if(dl[k]) deliv.push(o.name);
+        else not.push(o.name);
+      });
+      h += '<div class="mqf-tkr read"><span class="mqf-tki">' + TK_TWO + '</span><span class="mqf-tkn"><b>شافها (' + read.length + '):</b> ' + (read.length ? esc(read.join('، ')) : 'محدش لسه') + '</span></div>';
       if(deliv.length) h += '<div class="mqf-tkr"><span class="mqf-tki">' + TK_TWO + '</span><span class="mqf-tkn"><b>وصلت لجهازهم (' + deliv.length + '):</b> ' + esc(deliv.join('، ')) + '</span></div>';
-      var notTxt = not.length ? esc(not.join('، ')) : (deliv.length ? 'مفيش — اللي فوق وصلتهم بس ما فتحوهاش' : (isAudio ? 'كلهم سمعوها 👌' : 'كلهم شافوها 👌'));
-      h += '<div class="mqf-tkr"><span class="mqf-tki">' + TK_ONE + '</span><span class="mqf-tkn"><b>' + (isAudio ? 'لسه ما سمعهاش' : 'لسه') + ' (' + not.length + '):</b> ' + notTxt + '</span></div>';
+      var notTxt = not.length ? esc(not.join('، ')) : (deliv.length ? 'مفيش — اللي فوق وصلتهم بس ما فتحوهاش' : 'كلهم شافوها 👌');
+      h += '<div class="mqf-tkr"><span class="mqf-tki">' + TK_ONE + '</span><span class="mqf-tkn"><b>لسه (' + not.length + '):</b> ' + notTxt + '</span></div>';
     }
     bd.innerHTML = h;
     pop.classList.add('on');
   }
+
 
   function imgName(m){
     var d = new Date(m.ts || Date.now());
