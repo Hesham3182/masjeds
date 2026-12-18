@@ -1,5 +1,5 @@
 /* masjeds — shell cache-first: بيفتح فورًا من الكاش، والتحديث في الخلفية، ومن غير أي انتظار للشبكة قبل الرسم */
-const CACHE = 'masjeds-shell-v2';
+const CACHE = 'masjeds-shell-v3';
 const SHELL = './index.html';
 const REFRESH_TIMEOUT = 8000;
 const NET_TIMEOUT = 12000;
@@ -38,7 +38,7 @@ self.addEventListener('install', (e) => {
     const cache = await caches.open(CACHE);
     let text = null;
     try {
-      const r = await timed(fetch(SHELL, { cache: 'reload' }), NET_TIMEOUT);
+      const r = await timed(fetch(SHELL + '?_sw=' + Date.now(), { cache: 'reload' }), NET_TIMEOUT);
       if (r && r.ok) text = await r.text();
     } catch (e) { }
     if (!text) {
@@ -96,7 +96,7 @@ self.addEventListener('fetch', (e) => {
     if (shell) {
       e.waitUntil((async () => {
         try {
-          const fresh = await timed(fetch(SHELL, { cache: 'no-store' }), REFRESH_TIMEOUT);
+          const fresh = await timed(fetch(SHELL + '?_sw=' + Date.now(), { cache: 'no-store' }), REFRESH_TIMEOUT);
           if (fresh && fresh.ok) await store(cache, await fresh.text());
         } catch (err) { }
       })());
@@ -113,4 +113,8 @@ self.addEventListener('fetch', (e) => {
       return new Response(OFFLINE_PAGE, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
     }
   })());
+});
+
+self.addEventListener('message', (e) => {
+  try { if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); } catch (err) { }
 });

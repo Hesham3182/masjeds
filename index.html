@@ -10015,7 +10015,7 @@ html.dark #mqfLock h3{color:#e8eef4}
     }
     var inner;
     if(m.type === 'image' && m.data){
-      inner = '<div class="mqf-b mqf-media">' + q + '<img loading="lazy" decoding="async" src="' + m.data + '" alt="صورة" data-full="' + esc(m.id) + '">' +
+      inner = '<div class="mqf-b mqf-media">' + q + '<img decoding="async" src="' + m.data + '" alt="صورة" data-full="' + esc(m.id) + '">' +
         (m.text ? '<div class="mqf-cap">' + esc(m.text) + '</div>' : '') +
         '<button class="mqf-save" type="button" data-save="' + esc(m.id) + '">⬇ حفظ الصورة</button>' + t + '</div>';
     } else if(m.type === 'image'){
@@ -10023,7 +10023,7 @@ html.dark #mqfLock h3{color:#e8eef4}
     } else if(m.type === 'audio' && m.data){
       inner = '<div class="mqf-b">' + q + '<div class="mqf-audio" data-aud="' + esc(m.id) + '">' +
         '<div class="mqf-arow">' +
-          '<button class="mqf-play" type="button" data-play="' + esc(m.id) + '" aria-label="تشغيل">▶</button>' +
+          '<button class="mqf-play" type="button" data-play="' + esc(m.id) + '" aria-label="تشغيل">' + PLAY_SVG + '</button>' +
           '<div class="mqf-wave" data-wave="' + esc(m.id) + '">' + waveBarsHTML(m) + '</div>' +
         '</div>' +
         '<div class="mqf-tline"><span class="mqf-time">0:00 / ' + esc(m.dur || '0:00') + '</span>' +
@@ -10754,6 +10754,8 @@ html.dark #mqfLock h3{color:#e8eef4}
     });
   }
   var AUD_RATE = {};
+  var PLAY_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 4.8v14.4L19 12 8 4.8Z"/></svg>';
+  var PAUSE_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M7 4.8h3.6v14.4H7V4.8Zm6.4 0H17v14.4h-3.6V4.8Z"/></svg>';
   function fmtSec(x){ x = Math.max(0, Math.round(x || 0)); var m = Math.floor(x / 60), r = x % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
   function audHost(el){ return (el && el.closest) ? el.closest('.mqf-audio') : null; }
   function paintAudio(host){
@@ -10771,7 +10773,10 @@ html.dark #mqfLock h3{color:#e8eef4}
       }
     }
     if(tm) tm.textContent = fmtSec(a.currentTime) + ' / ' + fmtSec(dur);
-    if(pb) pb.textContent = a.paused ? '▶' : '❚❚';
+    if(pb){
+      var want = a.paused ? 'play' : 'pause';
+      if(pb.getAttribute('data-st') !== want){ pb.setAttribute('data-st', want); pb.innerHTML = a.paused ? PLAY_SVG : PAUSE_SVG; }
+    }
   }
   function seekTo(host, clientX){
     var bar = host && host.querySelector('.mqf-wave'), a = host && host.querySelector('audio');
@@ -11189,6 +11194,49 @@ html.dark #mqfLock h3{color:#e8eef4}
       hideTk();
     } catch(err){}
   });
+
+  /* تحديث فوري: أول ما يبقى فيه service worker جديد، خده واعمل reload مرة واحدة بس */
+  (function swAutoUpdate(){
+    try {
+      if(!('serviceWorker' in navigator)) return;
+      var done = false;
+      var doReload = function(){
+        if(done) return;
+        done = true;
+        try {
+          var last = Number(sessionStorage.getItem('mqf_sw_reload') || 0) || 0;
+          if(Date.now() - last < 60000) return;
+          sessionStorage.setItem('mqf_sw_reload', String(Date.now()));
+        } catch(e){}
+        try { location.reload(); } catch(e){}
+      };
+      navigator.serviceWorker.addEventListener('controllerchange', doReload);
+      try {
+        navigator.serviceWorker.getRegistrations().then(function(rs){
+          (rs || []).forEach(function(r){
+            try {
+              r.addEventListener('updatefound', function(){
+                var w = r.installing;
+                if(!w) return;
+                w.addEventListener('statechange', function(){ if(w.state === 'activated') doReload(); });
+              });
+              if(r.waiting){ try { r.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch(e){} }
+            } catch(e){}
+          });
+        }).catch(function(){});
+      } catch(e){}
+      var upd = function(){
+        try {
+          navigator.serviceWorker.getRegistrations().then(function(rs){
+            (rs || []).forEach(function(r){ try { r.update(); } catch(e){} });
+          }).catch(function(){});
+        } catch(e){}
+      };
+      upd();
+      setTimeout(upd, 3000);
+      setInterval(upd, 120000);
+    } catch(e){}
+  })();
 
   /* لو المستخدم خرج من المسجد والمنتدى مفتوح */
   setInterval(function(){
