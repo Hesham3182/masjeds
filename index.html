@@ -9515,6 +9515,7 @@ function v6SupUnblock() {
 .mqf-day span{font-size:10.5px;color:#4b6157;background:rgba(255,255,255,.9);border:1px solid #dbe7e0;border-radius:99px;padding:3px 11px}
 .mqf-msg{display:flex;flex-direction:column;max-width:86%;margin-bottom:9px;touch-action:pan-y;-webkit-touch-callout:none}
 .mqf-msg .mqf-b{-webkit-user-select:none;user-select:none}
+.mqf-gone{font-size:11.5px;opacity:.75;line-height:1.8;padding:2px 0}
 .mqf-msg.in{align-self:flex-start;align-items:flex-start}
 .mqf-msg.out{align-self:flex-end;align-items:flex-end}
 .mqf-msg .mqf-who{font-size:10.5px;font-weight:800;color:#176b5b;margin:0 6px 3px}
@@ -9794,6 +9795,41 @@ html.dark #mqfLock h3{color:#e8eef4}
     try { return d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'}); } catch(e){ return ''; } }
   var tT;
   function toast(msg){ if(!toastEl) return; toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(tT); tT = setTimeout(function(){ toastEl.classList.remove('on'); }, 2600); }
+  function cacheKey(mid){ return 'mqf_cache_' + mid; }
+  function saveMirror(mid, arr){
+    try {
+      var slim = [], total = 0;
+      for(var i = arr.length - 1; i >= 0 && slim.length < 40; i--){
+        var m = arr[i], c = {};
+        ['id','dev','name','ts','type','text','dur','reply','reactions','readBy','deliveredTo','heardBy','wave'].forEach(function(k){ if(m[k] !== undefined) c[k] = m[k]; });
+        if(m.data){
+          if(total + m.data.length < 2000000){ c.data = m.data; total += m.data.length; }
+          else c.dataGone = 1;
+        }
+        slim.push(c);
+      }
+      slim.reverse();
+      localStorage.setItem(cacheKey(mid), JSON.stringify(slim));
+    } catch(e){
+      try {
+        var slim2 = arr.map(function(m){ return { id: m.id, dev: m.dev, name: m.name, ts: m.ts, type: m.type, text: m.text, dur: m.dur, dataGone: m.data ? 1 : 0 }; });
+        localStorage.setItem(cacheKey(mid), JSON.stringify(slim2));
+      } catch(e2){}
+    }
+  }
+  function loadMirror(mid){
+    try { var a = JSON.parse(localStorage.getItem(cacheKey(mid)) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; }
+  }
+  function supsCacheKey(mid){ return 'mqf_sups_' + mid; }
+  function saveSups(mid, map){
+    try {
+      var k = Object.keys(map || {});
+      if(k.length) localStorage.setItem(supsCacheKey(mid), JSON.stringify(map));
+    } catch(e){}
+  }
+  function loadSups(mid){
+    try { var o = JSON.parse(localStorage.getItem(supsCacheKey(mid)) || 'null'); return (o && typeof o === 'object') ? o : null; } catch(e){ return null; }
+  }
   function seenKey(mid){ return 'mqf_seen_' + mid; }
   function getSeen(mid){ try { return Number(localStorage.getItem(seenKey(mid)) || 0) || 0; } catch(e){ return 0; } }
   function setSeen(mid){ try { localStorage.setItem(seenKey(mid), String(Date.now())); } catch(e){} }
@@ -9804,12 +9840,20 @@ html.dark #mqfLock h3{color:#e8eef4}
     var d = db(); if(!d) return;
     S.attachedMid = mid; S.mid = mid; S.msgs = []; S.lastMax = 0; S.plan = [];
     S.ref = d.ref('masjeds_forums/' + mid + '/messages').limitToLast(40);
+    try {
+      var mir = loadMirror(mid);
+      if(mir.length){ S.msgs = mir; S.plan = []; if(S.open) render(); }
+    } catch(e){}
     S.ref.on('value', function(snap){
       var v = snap.val() || {}, arr = [];
       Object.keys(v).forEach(function(k){ var m = v[k]; if(m && typeof m === 'object'){ m.id = k; arr.push(m); } });
       arr.sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
       var prevMax = S.lastMax;
       S.msgs = arr;
+      try {
+        var sig = arr.map(function(m){ return m.id; }).join(',');
+        if(sig !== S.mirSig){ S.mirSig = sig; saveMirror(mid, arr); }
+      } catch(e){}
       try { markDelivered(mid, arr); } catch(e){}
       var maxTs = arr.length ? (arr[arr.length-1].ts || 0) : 0;
       S.lastMax = maxTs;
@@ -9974,6 +10018,8 @@ html.dark #mqfLock h3{color:#e8eef4}
       inner = '<div class="mqf-b mqf-media">' + q + '<img loading="lazy" decoding="async" src="' + m.data + '" alt="صورة" data-full="' + esc(m.id) + '">' +
         (m.text ? '<div class="mqf-cap">' + esc(m.text) + '</div>' : '') +
         '<button class="mqf-save" type="button" data-save="' + esc(m.id) + '">⬇ حفظ الصورة</button>' + t + '</div>';
+    } else if(m.type === 'image'){
+      inner = '<div class="mqf-b">' + q + '<div class="mqf-gone">📷 صورة — مش محفوظة على الجهاز. افتح والنت شغال عشان تتحمل.</div>' + t + '</div>';
     } else if(m.type === 'audio' && m.data){
       inner = '<div class="mqf-b">' + q + '<div class="mqf-audio" data-aud="' + esc(m.id) + '">' +
         '<div class="mqf-arow">' +
@@ -9983,6 +10029,8 @@ html.dark #mqfLock h3{color:#e8eef4}
         '<div class="mqf-tline"><span class="mqf-time">0:00 / ' + esc(m.dur || '0:00') + '</span>' +
         '<button class="mqf-rate" type="button" data-rate="' + esc(m.id) + '">1×</button></div>' +
         '<audio preload="metadata" src="' + m.data + '"></audio></div>' + t + '</div>';
+    } else if(m.type === 'audio'){
+      inner = '<div class="mqf-b">' + q + '<div class="mqf-gone">🎙️ رسالة صوتية — مش محفوظة على الجهاز.</div>' + t + '</div>';
     } else {
       inner = '<div class="mqf-b">' + q + esc(m.text || '') + t + '</div>';
     }
@@ -9990,7 +10038,8 @@ html.dark #mqfLock h3{color:#e8eef4}
     var tools = pend
       ? '<div class="mqf-tools"><button class="mqf-del" type="button" data-retry="' + esc(m.id) + '">↻ إرسال دلوقتي</button>' +
         '<button class="mqf-del" type="button" data-qdel="' + esc(m.id) + '">🗑 حذف</button></div>'
-      : '<div class="mqf-tools"><button class="mqf-del" type="button" data-react="' + esc(m.id) + '">😊 تفاعل</button>' +
+      : '<div class="mqf-tools"><button class="mqf-del" type="button" data-opts="' + esc(m.id) + '">⋮ خيارات</button>' +
+        '<button class="mqf-del" type="button" data-react="' + esc(m.id) + '">😊 تفاعل</button>' +
         (mine ? '<button class="mqf-del" type="button" data-del="' + esc(m.id) + '">🗑 حذف</button>' : '') + '</div>';
     return '<div class="mqf-msg ' + (mine ? 'out' : 'in') + (pend ? ' mqf-pend' : '') + '" id="mqfMsg_' + esc(m.id) + '" data-id="' + esc(m.id) + '">' +
       (mine ? '' : '<span class="mqf-who">' + esc(m.name || 'مشرف') + '</span>') + inner + rxRow + tools + '</div>';
@@ -10130,7 +10179,7 @@ html.dark #mqfLock h3{color:#e8eef4}
   function schedulePos(x, y){
     pendX = x; pendY = y;
     if(rafId) return;
-    rafId = requestAnimationFrame(function(){ rafId = 0; applyPos(pendX, pendY); });
+    rafId = requestAnimationFrame(function(){ rafId = 0; if(pendX !== fabX || pendY !== fabY) applyPos(pendX, pendY); });
   }
   function flushPos(){
     if(!rafId) return;
@@ -10222,7 +10271,11 @@ html.dark #mqfLock h3{color:#e8eef4}
     var dx = t.clientX - g.sx, dy = t.clientY - g.sy;
     if(!g.moved && (Math.abs(dx) + Math.abs(dy)) > 8) g.moved = true;
     if(g.fired || moveMode){
-      schedulePos(clampX(g.ox + dx), clampY(g.oy + dy));
+      if(!g.b){ try { g.b = bounds(); } catch(err){ g.b = null; } }
+      var bb = g.b;
+      var nx = bb ? Math.min(Math.max(bb.minX, g.ox + dx), bb.maxX) : (g.ox + dx);
+      var ny = bb ? Math.min(Math.max(bb.minY, g.oy + dy), bb.maxY) : (g.oy + dy);
+      schedulePos(nx, ny);
     } else if(g.moved){
       clearTimeout(pressT);
     }
@@ -10561,6 +10614,13 @@ html.dark #mqfLock h3{color:#e8eef4}
       if(d && S.mid) d.ref('masjeds_forums/' + S.mid + '/messages/' + id).remove();
       return;
     }
+    var op = e.target.closest && e.target.closest('[data-opts]');
+    if(op){
+      var oid = op.getAttribute('data-opts');
+      var orc = op.getBoundingClientRect();
+      showMsgMenu(oid, orc.left + orc.width / 2, orc.top);
+      return;
+    }
     var rb = e.target.closest && e.target.closest('[data-react]');
     if(rb){ showRx(rb.getAttribute('data-react')); return; }
     var chip = e.target.closest && e.target.closest('[data-rxm]');
@@ -10622,7 +10682,7 @@ html.dark #mqfLock h3{color:#e8eef4}
     try {
       var el = e.target.closest && e.target.closest('.mqf-msg');
       if(!el || e.touches.length !== 1) return;
-      if(e.target.closest('button,audio,img,.mqf-wave')) return;
+      if(e.target.closest('button,audio,.mqf-wave')) return;
       lpMoved = false;
       clearTimeout(lpTimer);
       var id = el.getAttribute('data-id');
@@ -10633,6 +10693,20 @@ html.dark #mqfLock h3{color:#e8eef4}
   }, { passive: true });
   bodyEl.addEventListener('touchmove', function(){ lpMoved = true; clearTimeout(lpTimer); }, { passive: true });
   bodyEl.addEventListener('touchend', function(){ clearTimeout(lpTimer); }, { passive: true });
+  bodyEl.addEventListener('mousedown', function(e){
+    try {
+      if(e.button !== 0) return;
+      if(e.target.closest && e.target.closest('button,audio,.mqf-wave')) return;
+      var el = e.target.closest && e.target.closest('.mqf-msg');
+      if(!el) return;
+      lpMoved = false;
+      clearTimeout(lpTimer);
+      var id = el.getAttribute('data-id'), px = e.clientX, py = e.clientY;
+      lpTimer = setTimeout(function(){ if(!lpMoved && id) showMsgMenu(id, px, py); }, 500);
+    } catch(err){}
+  });
+  bodyEl.addEventListener('mousemove', function(){ if(lpTimer){ lpMoved = true; clearTimeout(lpTimer); } });
+  document.addEventListener('mouseup', function(){ clearTimeout(lpTimer); });
 
   /* ===== مشغل الصوت (موجة زي واتساب) ===== */
   function peaksFromBuffer(buf, n){
@@ -10794,7 +10868,7 @@ html.dark #mqfLock h3{color:#e8eef4}
   }, true);
 
   /* ===== قائمة الضغط المطوّل على الرسالة ===== */
-  var mmEl = $id('mqfMsgMenu'), mmId = null, mmPend = false;
+  var mmEl = $id('mqfMsgMenu'), mmId = null, mmPend = false, mmAt = 0, mmSrc = '';
   function hideMsgMenu(){ if(mmEl) mmEl.classList.remove('on'); mmId = null; mmPend = false; }
   function showMsgMenu(id, x, y){
     if(!mmEl || !id) return;
@@ -10802,7 +10876,7 @@ html.dark #mqfLock h3{color:#e8eef4}
     for(var i = 0; i < ql.length; i++){ if(ql[i].qid === id){ pend = ql[i]; break; } }
     var m = msgById(id);
     if(!m && !pend) return;
-    mmId = id; mmPend = !!pend;
+    mmId = id; mmPend = !!pend; mmSrc = id;
     var mine = pend ? true : (m && m.dev === dev());
     var isAudio = !!(m && m.type === 'audio');
     var q1 = function(k){ return mmEl.querySelector('[data-mm="' + k + '"]'); };
@@ -10812,6 +10886,7 @@ html.dark #mqfLock h3{color:#e8eef4}
     if(q1('retry')) q1('retry').style.display = pend ? '' : 'none';
     if(q1('del')) q1('del').style.display = (pend || mine) ? '' : 'none';
     mmEl.classList.add('on');
+    mmAt = Date.now();
     var r = mmEl.getBoundingClientRect();
     var W = vw(), H = vh();
     var left = Math.min(Math.max(8, x - r.width / 2), Math.max(8, W - r.width - 8));
@@ -10843,7 +10918,9 @@ html.dark #mqfLock h3{color:#e8eef4}
   document.addEventListener('click', function(e){
     try {
       if(!mmEl || !mmEl.classList.contains('on')) return;
-      if(e.target.closest && e.target.closest('#mqfMsgMenu')) return;
+      if(Date.now() - mmAt < 450) return;
+      if(mmSrc && e.target.closest && e.target.closest('#mqfMsg_' + mmSrc)) return;
+      if(e.target.closest && (e.target.closest('#mqfMsgMenu') || e.target.closest('[data-opts]') || e.target.closest('[data-tk]'))) return;
       hideMsgMenu();
     } catch(err){}
   }, true);
@@ -10870,7 +10947,12 @@ html.dark #mqfLock h3{color:#e8eef4}
     try {
       var sp = (mo && mo.sups) || {};
       Object.keys(sp).forEach(function(d){ out.push({ dev: String(d), name: supName(sp[d]) }); });
+      if(Object.keys(sp).length) saveSups(mid, sp);
     } catch(e){}
+    if(!out.length){
+      var cached = loadSups(mid);
+      if(cached){ Object.keys(cached).forEach(function(d){ out.push({ dev: String(d), name: supName(cached[d]) }); }); }
+    }
     return out;
   }
   function peersOf(mid){
@@ -10980,6 +11062,7 @@ html.dark #mqfLock h3{color:#e8eef4}
   }
   function queueRead(){ clearTimeout(rcTimer); rcTimer = setTimeout(markVisibleRead, 300); }
   function hideTk(){ var p = $id('mqfTkPop'); if(p) p.classList.remove('on'); }
+  var tkAt = 0;
   function showTk(id){
     var m = msgById(id), pop = $id('mqfTkPop'), bd = $id('mqfTkBody');
     if(!m || !pop || !bd) return;
@@ -11017,6 +11100,7 @@ html.dark #mqfLock h3{color:#e8eef4}
     }
     bd.innerHTML = h;
     pop.classList.add('on');
+    tkAt = Date.now();
   }
 
 
@@ -11090,7 +11174,7 @@ html.dark #mqfLock h3{color:#e8eef4}
     } catch(e){}
   }, 1500);
 
-  bodyEl.addEventListener('scroll', function(){ queueRead(); hideMsgMenu(); }, { passive: true });
+  bodyEl.addEventListener('scroll', function(){ queueRead(); if(Date.now() - mmAt > 400) hideMsgMenu(); }, { passive: true });
   window.addEventListener('online', function(){ toast('✅ النت رجع — ببعت اللي في الانتظار'); flushQueue(); });
   window.addEventListener('offline', function(){ toast('📴 النت قاطع — الرسايل هتتحفظ وتتبعت لوحدها'); });
   setInterval(flushQueue, 5000);
@@ -11100,7 +11184,8 @@ html.dark #mqfLock h3{color:#e8eef4}
     try {
       var pop = $id('mqfTkPop');
       if(!pop || !pop.classList.contains('on')) return;
-      if(e.target.closest && (e.target.closest('#mqfTkPop') || e.target.closest('[data-tk]'))) return;
+      if(Date.now() - tkAt < 500) return;
+      if(e.target.closest && (e.target.closest('#mqfTkPop') || e.target.closest('[data-tk]') || e.target.closest('#mqfMsgMenu'))) return;
       hideTk();
     } catch(err){}
   });
