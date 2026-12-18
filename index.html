@@ -9513,7 +9513,8 @@ function v6SupUnblock() {
 #mqfBody>*:first-child{margin-top:auto}
 .mqf-day{text-align:center;margin:5px 0 12px}
 .mqf-day span{font-size:10.5px;color:#4b6157;background:rgba(255,255,255,.9);border:1px solid #dbe7e0;border-radius:99px;padding:3px 11px}
-.mqf-msg{display:flex;flex-direction:column;max-width:86%;margin-bottom:9px;touch-action:pan-y}
+.mqf-msg{display:flex;flex-direction:column;max-width:86%;margin-bottom:9px;touch-action:pan-y;-webkit-touch-callout:none}
+.mqf-msg .mqf-b{-webkit-user-select:none;user-select:none}
 .mqf-msg.in{align-self:flex-start;align-items:flex-start}
 .mqf-msg.out{align-self:flex-end;align-items:flex-end}
 .mqf-msg .mqf-who{font-size:10.5px;font-weight:800;color:#176b5b;margin:0 6px 3px}
@@ -9525,7 +9526,18 @@ function v6SupUnblock() {
 .mqf-b img{display:block;max-width:100%;border-radius:10px;margin-bottom:3px;cursor:zoom-in}
 .mqf-b.mqf-media{padding:5px 5px 3px}
 .mqf-b.mqf-media .mqf-cap{padding:2px 5px 0}
-.mqf-audio{display:flex;flex-direction:column;gap:3px;min-width:210px}
+.mqf-audio{display:flex;flex-direction:column;gap:2px;min-width:200px;--trk:rgba(255,255,255,.3);--bar:#f5df9e;--btn:rgba(255,255,255,.16)}
+.mqf-msg.in .mqf-audio{--trk:#dbe7e0;--bar:#0e7a5b;--btn:#eaf3ef}
+.mqf-audio audio{display:none}
+.mqf-arow{display:flex;align-items:center;gap:7px}
+.mqf-play{width:32px;height:32px;border-radius:50%;border:0;background:var(--btn);color:inherit;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;font-size:12px;line-height:1;padding:0}
+.mqf-seek{position:relative;flex:1;height:32px;display:flex;align-items:center;touch-action:none;cursor:pointer}
+.mqf-seek .mqf-track{position:absolute;left:0;right:0;height:4px;border-radius:99px;background:var(--trk)}
+.mqf-seek .mqf-fill{position:absolute;left:0;height:4px;border-radius:99px;background:var(--bar);width:0}
+.mqf-seek .mqf-knob{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--bar);left:0;margin-left:-6px;box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:none}
+.mqf-rate{border:0;background:var(--btn);color:inherit;border-radius:8px;font-size:10px;font-weight:800;padding:4px 6px;flex:none;cursor:pointer;font-family:'Cairo',sans-serif;min-width:30px}
+.mqf-tline{display:flex;justify-content:flex-end;padding:0 2px}
+.mqf-time{font-size:10px;opacity:.8;font-variant-numeric:tabular-nums;letter-spacing:.2px;direction:ltr;unicode-bidi:isolate}
 .mqf-audio .mqf-arow{display:flex;align-items:center;gap:6px;font-size:11px;opacity:.88}
 .mqf-audio .mqf-arow svg{width:13px;height:13px;fill:currentColor}
 .mqf-audio audio{width:100%;height:32px;display:block;border-radius:8px}
@@ -9640,6 +9652,11 @@ html.dark #mqfLock h3{color:#e8eef4}
 .mqf-tk:active{opacity:.65}
 .mqf-tk.pend svg{stroke:#ffd166;stroke-width:1.7}
 .mqf-msg.mqf-pend .mqf-b{border-style:dashed;border-color:rgba(255,255,255,.35)}
+#mqfMsgMenu{position:fixed;z-index:12650;display:none;flex-direction:column;min-width:168px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 18px 40px rgba(8,29,38,.3);font-family:'Cairo',sans-serif;direction:rtl;overflow:hidden;padding:4px}
+#mqfMsgMenu.on{display:flex}
+#mqfMsgMenu button{display:flex;align-items:center;gap:8px;width:100%;text-align:right;background:none;border:0;padding:9px 11px;font-family:'Cairo',sans-serif;font-size:12.5px;font-weight:700;color:#1f2937;cursor:pointer;border-radius:9px}
+#mqfMsgMenu button:active{background:#eef4f1}
+#mqfMsgMenu button[data-mm="del"]{color:#dc2626}
 #mqfTkPop{position:fixed;z-index:13200;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);display:none;flex-direction:column;width:min(340px,90vw);max-height:70vh;background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 24px 60px rgba(8,29,38,.35);font-family:'Cairo',sans-serif;direction:rtl;overflow:hidden;opacity:0;transition:.15s}
 #mqfTkPop.on{display:flex;opacity:1;transform:translate(-50%,-50%) scale(1)}
 #mqfTkPop h4{margin:0;padding:12px 14px;font-size:13px;font-weight:800;color:#0f3f36;background:linear-gradient(112deg,#eef7f3,#e3f0ea);border-bottom:1px solid #dfeae5;display:flex;align-items:center;justify-content:space-between}
@@ -9735,6 +9752,14 @@ html.dark #mqfLock h3{color:#e8eef4}
     '<button id="mqfVOpen" type="button">فتح في تاب</button>' +
     '<button id="mqfVClose" type="button">إغلاق</button></div>';
   document.body.appendChild(viewer);
+  var mm = document.createElement('div');
+  mm.id = 'mqfMsgMenu';
+  mm.innerHTML = '<button type="button" data-mm="info">ℹ️ معلومات الرسالة</button>' +
+    '<button type="button" data-mm="rx">😊 تفاعل</button>' +
+    '<button type="button" data-mm="reply">↩️ رد</button>' +
+    '<button type="button" data-mm="retry">↻ إرسال دلوقتي</button>' +
+    '<button type="button" data-mm="del">🗑 حذف</button>';
+  document.body.appendChild(mm);
   var tkp = document.createElement('div');
   tkp.id = 'mqfTkPop';
   tkp.innerHTML = '<h4><span>حالة القراءة</span><button type="button" id="mqfTkX" aria-label="إغلاق">✕</button></h4><div id="mqfTkBody"></div>';
@@ -9778,7 +9803,7 @@ html.dark #mqfLock h3{color:#e8eef4}
   function attach(mid){
     detach();
     var d = db(); if(!d) return;
-    S.attachedMid = mid; S.mid = mid; S.msgs = []; S.lastMax = 0;
+    S.attachedMid = mid; S.mid = mid; S.msgs = []; S.lastMax = 0; S.plan = [];
     S.ref = d.ref('masjeds_forums/' + mid + '/messages').limitToLast(40);
     S.ref.on('value', function(snap){
       var v = snap.val() || {}, arr = [];
@@ -9935,13 +9960,18 @@ html.dark #mqfLock h3{color:#e8eef4}
     }
     var inner;
     if(m.type === 'image' && m.data){
-      inner = '<div class="mqf-b mqf-media">' + q + '<img src="' + m.data + '" alt="صورة" data-full="' + esc(m.id) + '">' +
+      inner = '<div class="mqf-b mqf-media">' + q + '<img loading="lazy" decoding="async" src="' + m.data + '" alt="صورة" data-full="' + esc(m.id) + '">' +
         (m.text ? '<div class="mqf-cap">' + esc(m.text) + '</div>' : '') +
         '<button class="mqf-save" type="button" data-save="' + esc(m.id) + '">⬇ حفظ الصورة</button>' + t + '</div>';
     } else if(m.type === 'audio' && m.data){
-      inner = '<div class="mqf-b">' + q + '<div class="mqf-audio"><div class="mqf-arow">' + icon('mic') +
-        '<span>رسالة صوتية · ' + esc(m.dur || '0:00') + '</span></div>' +
-        '<audio controls preload="metadata" src="' + m.data + '"></audio></div>' + t + '</div>';
+      inner = '<div class="mqf-b">' + q + '<div class="mqf-audio" data-aud="' + esc(m.id) + '">' +
+        '<div class="mqf-arow">' +
+          '<button class="mqf-play" type="button" data-play="' + esc(m.id) + '" aria-label="تشغيل">▶</button>' +
+          '<div class="mqf-seek"><span class="mqf-track"></span><span class="mqf-fill"></span><span class="mqf-knob"></span></div>' +
+          '<button class="mqf-rate" type="button" data-rate="' + esc(m.id) + '">1×</button>' +
+        '</div>' +
+        '<div class="mqf-tline"><span class="mqf-time">0:00 / ' + esc(m.dur || '0:00') + '</span></div>' +
+        '<audio preload="metadata" src="' + m.data + '"></audio></div>' + t + '</div>';
     } else {
       inner = '<div class="mqf-b">' + q + esc(m.text || '') + t + '</div>';
     }
@@ -9955,6 +9985,21 @@ html.dark #mqfLock h3{color:#e8eef4}
       (mine ? '' : '<span class="mqf-who">' + esc(m.name || 'مشرف') + '</span>') + inner + rxRow + tools + '</div>';
   }
 
+  function buildPlan(mid){
+    var plan = [], lastDay = '';
+    S.msgs.forEach(function(m){
+      var d = fmtDay(m.ts);
+      if(d !== lastDay){ plan.push({ k: 'd:' + d, html: '<div class="mqf-day"><span>' + d + '</span></div>' }); lastDay = d; }
+      plan.push({ k: 'm:' + m.id, html: bubble(m) });
+    });
+    qLoad(mid).forEach(function(p){
+      p.id = p.qid; p._pending = true;
+      var pd = fmtDay(p.ts);
+      if(pd !== lastDay){ plan.push({ k: 'd:' + pd, html: '<div class="mqf-day"><span>' + pd + '</span></div>' }); lastDay = pd; }
+      plan.push({ k: 'm:' + p.qid, html: bubble(p) });
+    });
+    return plan;
+  }
   function render(){
     if(!S.open || !S.mid) return;
     var mid = S.mid;
@@ -9965,27 +10010,41 @@ html.dark #mqfLock h3{color:#e8eef4}
     try { n = Object.keys((mo && mo.sups) || {}).length; } catch(e){}
     var pendList = qLoad(mid);
     $id('mqfSub').textContent = 'منتدى المشرفين · ' + (pendList.length ? pendList.length + ' في الانتظار' : (n ? n + ' مشرف' : 'خاص بمسجدك'));
-    if(!S.msgs.length && !pendList.length){
+    var plan = buildPlan(mid);
+    if(!plan.length){
       bodyEl.innerHTML = '<div id="mqfEmpty">' + icon('chat') + 'مفيش رسائل لسه في منتدى ' + esc(mname(mid)) +
         '.<br>ابعت أول رسالة للمشرفين.</div>';
+      S.plan = [];
       return;
     }
-    var html = '', lastDay = '';
-    S.msgs.forEach(function(m){
-      var d = fmtDay(m.ts);
-      if(d !== lastDay){ html += '<div class="mqf-day"><span>' + d + '</span></div>'; lastDay = d; }
-      html += bubble(m);
-    });
-    pendList.forEach(function(p){
-      p.id = p.qid; p._pending = true;
-      var pd = fmtDay(p.ts);
-      if(pd !== lastDay){ html += '<div class="mqf-day"><span>' + pd + '</span></div>'; lastDay = pd; }
-      html += bubble(p);
-    });
-    bodyEl.innerHTML = html;
+    var old = S.plan || [];
+    var same = (old.length <= plan.length) && !(bodyEl.firstElementChild && bodyEl.firstElementChild.id === 'mqfEmpty');
+    if(same){
+      for(var i = 0; i < old.length; i++){ if(old[i].k !== plan[i].k){ same = false; break; } }
+    }
+    if(!same){
+      bodyEl.innerHTML = plan.map(function(x){ return x.html; }).join('');
+    } else {
+      for(var j = 0; j < old.length; j++){
+        if(old[j].html === plan[j].html) continue;
+        var node = bodyEl.children[j];
+        if(!node){ same = false; break; }
+        var tmp = document.createElement('div');
+        tmp.innerHTML = plan[j].html;
+        var nw = tmp.firstElementChild;
+        if(nw) bodyEl.replaceChild(nw, node);
+      }
+      if(!same){
+        bodyEl.innerHTML = plan.map(function(x){ return x.html; }).join('');
+      } else {
+        for(var k2 = old.length; k2 < plan.length; k2++) bodyEl.insertAdjacentHTML('beforeend', plan[k2].html);
+      }
+    }
+    S.plan = plan;
     bodyEl.scrollTop = nearB ? bodyEl.scrollHeight : keepTop;
     queueRead();
   }
+
 
   function showLock(){
     lockEl.classList.add('on');
@@ -10007,12 +10066,12 @@ html.dark #mqfLock h3{color:#e8eef4}
     S.open = true;
     showChat();
     if(S.attachedMid !== mid) attach(mid);
-    render();
     sheet.classList.add('on'); sheet.setAttribute('aria-hidden','false');
     back.classList.add('on');
     document.body.style.overflow = 'hidden'; bodyLockedByUs = true;
+    render();
+    bodyEl.scrollTop = bodyEl.scrollHeight;
     setSeen(mid); paintBadge(0);
-    setTimeout(function(){ bodyEl.scrollTop = bodyEl.scrollHeight; }, 40);
     setTimeout(markVisibleRead, 400);
     setTimeout(flushQueue, 700);
   }
@@ -10235,6 +10294,7 @@ html.dark #mqfLock h3{color:#e8eef4}
   var sw = null;
   bodyEl.addEventListener('touchstart', function(e){
     try {
+      if(e.target.closest && e.target.closest('.mqf-seek,.mqf-play,.mqf-rate,.mqf-audio')) return;
       var el = e.target.closest && e.target.closest('.mqf-msg');
       if(!el || e.touches.length !== 1) return;
       var t = e.touches[0];
@@ -10549,15 +10609,179 @@ html.dark #mqfLock h3{color:#e8eef4}
     try {
       var el = e.target.closest && e.target.closest('.mqf-msg');
       if(!el || e.touches.length !== 1) return;
-      if(e.target.closest('button,audio,img')) return;
+      if(e.target.closest('button,audio,img,.mqf-seek')) return;
       lpMoved = false;
       clearTimeout(lpTimer);
       var id = el.getAttribute('data-id');
-      lpTimer = setTimeout(function(){ if(!lpMoved && id) showRx(id); }, 500);
+      var tp = e.touches[0] || { clientX: 0, clientY: 0 };
+      var px = tp.clientX, py = tp.clientY;
+      lpTimer = setTimeout(function(){ if(!lpMoved && id) showMsgMenu(id, px, py); }, 500);
     } catch(err){}
   }, { passive: true });
   bodyEl.addEventListener('touchmove', function(){ lpMoved = true; clearTimeout(lpTimer); }, { passive: true });
   bodyEl.addEventListener('touchend', function(){ clearTimeout(lpTimer); }, { passive: true });
+
+  /* ===== مشغل الصوت (شريط سحب) ===== */
+  var AUD_RATE = {};
+  function fmtSec(x){ x = Math.max(0, Math.round(x || 0)); var m = Math.floor(x / 60), r = x % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+  function audHost(el){ return (el && el.closest) ? el.closest('.mqf-audio') : null; }
+  function paintAudio(host){
+    if(!host) return;
+    var a = host.querySelector('audio'); if(!a) return;
+    var dur = isFinite(a.duration) ? a.duration : 0;
+    var pct = dur ? Math.min(100, (a.currentTime / dur) * 100) : 0;
+    var fill = host.querySelector('.mqf-fill'), knob = host.querySelector('.mqf-knob'),
+        tm = host.querySelector('.mqf-time'), pb = host.querySelector('.mqf-play');
+    if(fill) fill.style.width = pct + '%';
+    if(knob) knob.style.left = pct + '%';
+    if(tm) tm.textContent = fmtSec(a.currentTime) + ' / ' + fmtSec(dur);
+    if(pb) pb.textContent = a.paused ? '▶' : '❚❚';
+  }
+  function seekTo(host, clientX){
+    var bar = host && host.querySelector('.mqf-seek'), a = host && host.querySelector('audio');
+    if(!bar || !a) return;
+    var r = bar.getBoundingClientRect();
+    if(!r.width) return;
+    var pct = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+    var dur = isFinite(a.duration) ? a.duration : 0;
+    if(dur) a.currentTime = pct * dur;
+    paintAudio(host);
+  }
+  var seekHost = null;
+  bodyEl.addEventListener('touchstart', function(e){
+    var bar = e.target.closest && e.target.closest('.mqf-seek');
+    if(!bar) return;
+    seekHost = audHost(bar);
+    if(e.cancelable) e.preventDefault();
+    seekTo(seekHost, e.touches[0].clientX);
+  }, { passive: false });
+  bodyEl.addEventListener('touchmove', function(e){
+    if(!seekHost) return;
+    if(e.cancelable) e.preventDefault();
+    seekTo(seekHost, e.touches[0].clientX);
+  }, { passive: false });
+  bodyEl.addEventListener('touchend', function(){ seekHost = null; }, { passive: true });
+  bodyEl.addEventListener('touchcancel', function(){ seekHost = null; }, { passive: true });
+  bodyEl.addEventListener('mousedown', function(e){
+    var bar = e.target.closest && e.target.closest('.mqf-seek');
+    if(!bar) return;
+    e.preventDefault();
+    var h = audHost(bar);
+    seekTo(h, e.clientX);
+    function mv(ev){ seekTo(h, ev.clientX); }
+    function up(){ document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); }
+    document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+  });
+  ['timeupdate','loadedmetadata','ended','pause','play'].forEach(function(ev){
+    bodyEl.addEventListener(ev, function(e){
+      var h = audHost(e.target); if(h) paintAudio(h);
+    }, true);
+  });
+  bodyEl.addEventListener('click', function(e){
+    var pb = e.target.closest && e.target.closest('[data-play]');
+    if(pb){
+      var h = audHost(pb), a = h && h.querySelector('audio');
+      if(a){
+        if(a.paused){
+          var id0 = pb.getAttribute('data-play');
+          if(AUD_RATE[id0]){ try { a.playbackRate = AUD_RATE[id0]; } catch(err){} }
+          var all = bodyEl.querySelectorAll('audio');
+          for(var i = 0; i < all.length; i++){ if(all[i] !== a){ try { all[i].pause(); } catch(err){} } }
+          var pr = a.play();
+          if(pr && pr.catch) pr.catch(function(){ toast('مش قادر أشغّل الصوت — جرّب تاني'); });
+        } else {
+          try { a.pause(); } catch(err){}
+        }
+        paintAudio(h);
+      }
+      return;
+    }
+    var rb2 = e.target.closest && e.target.closest('[data-rate]');
+    if(rb2){
+      var id1 = rb2.getAttribute('data-rate');
+      var cur = AUD_RATE[id1] || 1;
+      var nxt = (cur === 1) ? 1.5 : (cur === 1.5 ? 2 : 1);
+      AUD_RATE[id1] = nxt;
+      var h2 = audHost(rb2), a2 = h2 && h2.querySelector('audio');
+      if(a2){ try { a2.playbackRate = nxt; } catch(err){} }
+      rb2.textContent = nxt + '×';
+      return;
+    }
+  });
+
+  bodyEl.addEventListener('playing', function(e){
+    var h = audHost(e.target); if(!h) return;
+    var wrap = h.closest('.mqf-msg');
+    var id = wrap && wrap.getAttribute('data-id');
+    var m = id ? msgById(id) : null;
+    if(!m || m.dev === dev()) return;
+    var me = dk(dev());
+    if(m.heardBy && m.heardBy[me]) return;
+    var now = Date.now(), d = db();
+    m.heardBy = m.heardBy || {}; m.heardBy[me] = now;
+    if(!(m.deliveredTo && m.deliveredTo[me])) m.deliveredTo = m.deliveredTo || {}, m.deliveredTo[me] = now;
+    if(d && S.mid){
+      var up = {};
+      up['masjeds_forums/' + S.mid + '/messages/' + id + '/heardBy/' + me] = now;
+      up['masjeds_forums/' + S.mid + '/messages/' + id + '/deliveredTo/' + me] = now;
+      try { d.ref().update(up).catch(function(){}); } catch(err){}
+    }
+  }, true);
+
+  /* ===== قائمة الضغط المطوّل على الرسالة ===== */
+  var mmEl = $id('mqfMsgMenu'), mmId = null, mmPend = false;
+  function hideMsgMenu(){ if(mmEl) mmEl.classList.remove('on'); mmId = null; mmPend = false; }
+  function showMsgMenu(id, x, y){
+    if(!mmEl || !id) return;
+    var pend = null, ql = qLoad(S.mid);
+    for(var i = 0; i < ql.length; i++){ if(ql[i].qid === id){ pend = ql[i]; break; } }
+    var m = msgById(id);
+    if(!m && !pend) return;
+    mmId = id; mmPend = !!pend;
+    var mine = pend ? true : (m && m.dev === dev());
+    var isAudio = !!(m && m.type === 'audio');
+    var q1 = function(k){ return mmEl.querySelector('[data-mm="' + k + '"]'); };
+    if(q1('info')){ q1('info').style.display = pend ? 'none' : ''; q1('info').textContent = isAudio ? 'ℹ️ معلومات الاستماع' : 'ℹ️ معلومات الرسالة'; }
+    if(q1('rx')) q1('rx').style.display = pend ? 'none' : '';
+    if(q1('reply')) q1('reply').style.display = pend ? 'none' : '';
+    if(q1('retry')) q1('retry').style.display = pend ? '' : 'none';
+    if(q1('del')) q1('del').style.display = (pend || mine) ? '' : 'none';
+    mmEl.classList.add('on');
+    var r = mmEl.getBoundingClientRect();
+    var W = vw(), H = vh();
+    var left = Math.min(Math.max(8, x - r.width / 2), Math.max(8, W - r.width - 8));
+    var top = y + 12;
+    if(top + r.height > H - 12) top = Math.max(8, y - r.height - 12);
+    mmEl.style.left = Math.round(left) + 'px';
+    mmEl.style.top = Math.round(top) + 'px';
+  }
+  if(mmEl){
+    mmEl.addEventListener('click', function(e){
+      var b = e.target.closest && e.target.closest('[data-mm]');
+      if(!b) return;
+      var act = b.getAttribute('data-mm'), id = mmId, pend = mmPend;
+      hideMsgMenu();
+      if(!id) return;
+      if(act === 'info'){ showTk(id); return; }
+      if(act === 'rx'){ showRx(id); return; }
+      if(act === 'reply'){ setReply(id); return; }
+      if(act === 'retry'){ toast('بحاول أبعت…'); flushQueue(); return; }
+      if(act === 'del'){
+        if(pend){ qRemove(S.mid, id); render(); toast('اتشالت من الانتظار'); return; }
+        if(!window.confirm('تحذف الرسالة دي من المنتدى؟')) return;
+        var d = db();
+        if(d && S.mid) d.ref('masjeds_forums/' + S.mid + '/messages/' + id).remove();
+        return;
+      }
+    });
+  }
+  document.addEventListener('click', function(e){
+    try {
+      if(!mmEl || !mmEl.classList.contains('on')) return;
+      if(e.target.closest && e.target.closest('#mqfMsgMenu')) return;
+      hideMsgMenu();
+    } catch(err){}
+  }, true);
 
   /* ===== حفظ الصورة على الجهاز ===== */
   function msgById(id){
@@ -10590,7 +10814,7 @@ html.dark #mqfLock h3{color:#e8eef4}
     return out;
   }
   function tickState(m, mid){
-    var others = peersOf(mid), rb = m.readBy || {}, dl = m.deliveredTo || {};
+    var others = peersOf(mid), rb = (m.type === 'audio') ? (m.heardBy || {}) : (m.readBy || {}), dl = m.deliveredTo || {};
     if(!others.length) return 'sent';
     var allRead = true, allDeliv = true, anyRead = false;
     for(var i = 0; i < others.length; i++){
@@ -10675,6 +10899,7 @@ html.dark #mqfLock h3{color:#e8eef4}
     for(var i = 0; i < S.msgs.length; i++){
       var m = S.msgs[i];
       if(!m || !m.id || m.dev === dev()) continue;
+      if(m.type === 'audio') continue;
       if(m.readBy && m.readBy[me]) continue;
       var el = document.getElementById('mqfMsg_' + m.id);
       if(!el) continue;
@@ -10694,26 +10919,33 @@ html.dark #mqfLock h3{color:#e8eef4}
   function showTk(id){
     var m = msgById(id), pop = $id('mqfTkPop'), bd = $id('mqfTkBody');
     if(!m || !pop || !bd) return;
-    var others = peersOf(S.mid), rb = m.readBy || {}, dl = m.deliveredTo || {};
+    var isAudio = (m.type === 'audio');
+    var marks = isAudio ? (m.heardBy || {}) : (m.readBy || {});
+    var dl = m.deliveredTo || {};
+    var others = peersOf(S.mid).filter(function(o){ return o.dev !== m.dev; });
     var read = [], deliv = [], not = [];
     others.forEach(function(o){
       var k = dk(o.dev);
-      if(rb[k]) read.push(o.name);
+      if(marks[k]) read.push(o.name);
       else if(dl[k]) deliv.push(o.name);
       else not.push(o.name);
     });
+    var hd = pop.querySelector('h4 span');
+    if(hd) hd.textContent = isAudio ? 'حالة الاستماع' : 'حالة القراءة';
+    var lbl = isAudio ? 'سمعها' : 'شافها';
     var h = '';
     if(!others.length){
       h = '<div class="mqf-tkr"><span class="mqf-tkn">مفيش مشرفين تانيين على المسجد ده لسه — الرسالة محفوظة على السيرفر وبس.</span></div>';
     } else {
-      h += '<div class="mqf-tkr read"><span class="mqf-tki">' + TK_TWO + '</span><span class="mqf-tkn"><b>شافها (' + read.length + '):</b> ' + (read.length ? esc(read.join('، ')) : 'محدش لسه') + '</span></div>';
+      h += '<div class="mqf-tkr read"><span class="mqf-tki">' + TK_TWO + '</span><span class="mqf-tkn"><b>' + lbl + ' (' + read.length + '):</b> ' + (read.length ? esc(read.join('، ')) : 'محدش لسه') + '</span></div>';
       if(deliv.length) h += '<div class="mqf-tkr"><span class="mqf-tki">' + TK_TWO + '</span><span class="mqf-tkn"><b>وصلت لجهازهم (' + deliv.length + '):</b> ' + esc(deliv.join('، ')) + '</span></div>';
-      var notTxt = not.length ? esc(not.join('، ')) : (deliv.length ? 'مفيش — اللي فوق وصلتهم بس ما فتحوهاش' : 'كلهم شافوها 👌');
-      h += '<div class="mqf-tkr"><span class="mqf-tki">' + TK_ONE + '</span><span class="mqf-tkn"><b>لسه (' + not.length + '):</b> ' + notTxt + '</span></div>';
+      var notTxt = not.length ? esc(not.join('، ')) : (deliv.length ? 'مفيش — اللي فوق وصلتهم بس ما فتحوهاش' : (isAudio ? 'كلهم سمعوها 👌' : 'كلهم شافوها 👌'));
+      h += '<div class="mqf-tkr"><span class="mqf-tki">' + TK_ONE + '</span><span class="mqf-tkn"><b>' + (isAudio ? 'لسه ما سمعهاش' : 'لسه') + ' (' + not.length + '):</b> ' + notTxt + '</span></div>';
     }
     bd.innerHTML = h;
     pop.classList.add('on');
   }
+
   function imgName(m){
     var d = new Date(m.ts || Date.now());
     var p2 = function(n){ return (n < 10 ? '0' : '') + n; };
@@ -10784,7 +11016,7 @@ html.dark #mqfLock h3{color:#e8eef4}
     } catch(e){}
   }, 1500);
 
-  bodyEl.addEventListener('scroll', queueRead, { passive: true });
+  bodyEl.addEventListener('scroll', function(){ queueRead(); hideMsgMenu(); }, { passive: true });
   window.addEventListener('online', function(){ toast('✅ النت رجع — ببعت اللي في الانتظار'); flushQueue(); });
   window.addEventListener('offline', function(){ toast('📴 النت قاطع — الرسايل هتتحفظ وتتبعت لوحدها'); });
   setInterval(flushQueue, 5000);
