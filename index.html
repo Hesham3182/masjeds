@@ -9504,7 +9504,8 @@ function v6SupUnblock() {
 #mqfHead .mqf-av svg{width:21px;height:21px;fill:#fff}
 #mqfHead .mqf-tt{min-width:0;flex:1}
 #mqfHead h2{font-size:14px;font-weight:800;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mqfHead p{margin:1px 0 0;font-size:11px;opacity:.82;display:flex;align-items:center;gap:5px}
+#mqfHead p{margin:1px 0 0;font-size:11px;opacity:.82;display:flex;align-items:center;gap:5px;min-width:0}
+#mqfSub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #mqfHead p i{width:6px;height:6px;border-radius:50%;background:#4ade80;display:inline-block}
 #mqfClose{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:15px;flex:none;cursor:pointer}
 #mqfBody{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:13px 11px 8px;display:flex;flex-direction:column;background:radial-gradient(circle at 20% 10%,rgba(199,164,91,.09),transparent 45%),linear-gradient(180deg,#f4f9f6,#e9f1ed)}
@@ -9630,6 +9631,27 @@ html.dark #mqfMenu{background:#10202b;border-color:#1e3644}
 html.dark #mqfMenu button{color:#e8eef4}
 html.dark #mqfLock{background:#0d1b24}
 html.dark #mqfLock h3{color:#e8eef4}
+
+/* ===== علامات القراءة ===== */
+.mqf-tk{display:inline-block;vertical-align:middle;margin-inline-start:5px;padding:0 1px;border:0;background:none;cursor:pointer;line-height:0;-webkit-tap-highlight-color:transparent}
+.mqf-tk svg{width:17px;height:11px;fill:none;stroke:#a9c6bb;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:stroke .18s}
+.mqf-tk.deliv svg{stroke:#d3e7df}
+.mqf-tk.read svg{stroke:#5ad1ff}
+.mqf-tk:active{opacity:.65}
+.mqf-tk.pend svg{stroke:#ffd166;stroke-width:1.7}
+.mqf-msg.mqf-pend .mqf-b{border-style:dashed;border-color:rgba(255,255,255,.35)}
+#mqfTkPop{position:fixed;z-index:13200;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);display:none;flex-direction:column;width:min(340px,90vw);max-height:70vh;background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 24px 60px rgba(8,29,38,.35);font-family:'Cairo',sans-serif;direction:rtl;overflow:hidden;opacity:0;transition:.15s}
+#mqfTkPop.on{display:flex;opacity:1;transform:translate(-50%,-50%) scale(1)}
+#mqfTkPop h4{margin:0;padding:12px 14px;font-size:13px;font-weight:800;color:#0f3f36;background:linear-gradient(112deg,#eef7f3,#e3f0ea);border-bottom:1px solid #dfeae5;display:flex;align-items:center;justify-content:space-between}
+#mqfTkPop h4 button{border:0;background:none;font-size:15px;color:#64748b;cursor:pointer;padding:0 2px;line-height:1}
+#mqfTkBody{padding:8px 14px 14px;overflow-y:auto;font-size:12.5px;line-height:1.9;color:#334155}
+.mqf-tkr{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed #eef2f0}
+.mqf-tkr:last-child{border-bottom:0}
+.mqf-tkr b{color:#0f766e;font-weight:800}
+.mqf-tkr .mqf-tkn{flex:1;min-width:0;word-break:break-word}
+.mqf-tkr .mqf-tki{flex:none;margin-top:5px;line-height:0}
+.mqf-tkr svg{width:17px;height:11px;fill:none;stroke:#9aa5b1;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mqf-tkr.read svg{stroke:#38bdf8}
 </style>
 <script id="mqfDom">
 (function(){
@@ -9713,6 +9735,10 @@ html.dark #mqfLock h3{color:#e8eef4}
     '<button id="mqfVOpen" type="button">فتح في تاب</button>' +
     '<button id="mqfVClose" type="button">إغلاق</button></div>';
   document.body.appendChild(viewer);
+  var tkp = document.createElement('div');
+  tkp.id = 'mqfTkPop';
+  tkp.innerHTML = '<h4><span>حالة القراءة</span><button type="button" id="mqfTkX" aria-label="إغلاق">✕</button></h4><div id="mqfTkBody"></div>';
+  document.body.appendChild(tkp);
   var toast = document.createElement('div'); toast.id = 'mqfToast'; document.body.appendChild(toast);
 })();
 </script>
@@ -9725,7 +9751,7 @@ html.dark #mqfLock h3{color:#e8eef4}
       input = $id('mqfInput'), badge = $id('mqfBadge'), menu = $id('mqfMenu'),
       viewer = $id('mqfViewer'), toastEl = $id('mqfToast');
   var icon = window.__mqfIcon || function(){ return ''; };
-  var S = { mid:null, attachedMid:null, ref:null, msgs:[], open:false, rec:null, lastMax:0, reply:null };
+  var S = { mid:null, attachedMid:null, ref:null, msgs:[], open:false, rec:null, lastMax:0, reply:null, supN:-1 };
   var bodyLockedByUs = false;
 
   function dev(){ try { return String(deviceId || ''); } catch(e){ return ''; } }
@@ -9760,6 +9786,7 @@ html.dark #mqfLock h3{color:#e8eef4}
       arr.sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
       var prevMax = S.lastMax;
       S.msgs = arr;
+      try { markDelivered(mid, arr); } catch(e){}
       var maxTs = arr.length ? (arr[arr.length-1].ts || 0) : 0;
       S.lastMax = maxTs;
       render();
@@ -9815,6 +9842,12 @@ html.dark #mqfLock h3{color:#e8eef4}
   function tick(){
     var mid = curMid(), ok = authed(mid);
     applyFab();
+    try {
+      if(S.open && S.mid){
+        var nn = supsOf(S.mid).length;
+        if(nn !== S.supN){ S.supN = nn; render(); }
+      }
+    } catch(e){}
     if(S.open && !(mid && ok)) showLock();
   }
   setInterval(tick, 700);
@@ -9893,8 +9926,9 @@ html.dark #mqfLock h3{color:#e8eef4}
   }
 
   function bubble(m){
-    var mine = m.dev === dev();
-    var t = '<span class="mqf-t">' + fmtTime(m.ts) + '</span>';
+    var mine = m.dev === dev(), pend = !!m._pending;
+    var mark = mine ? (pend ? CLOCK_HTML : tickHTML(m, S.mid)) : '';
+    var t = '<span class="mqf-t">' + fmtTime(m.ts) + mark + '</span>';
     var q = '';
     if(m.reply && m.reply.id){
       q = '<div class="mqf-quote" data-goto="' + esc(m.reply.id) + '"><b>' + esc(m.reply.name || 'مشرف') + '</b><span>' + esc(m.reply.text || '') + '</span></div>';
@@ -9912,20 +9946,26 @@ html.dark #mqfLock h3{color:#e8eef4}
       inner = '<div class="mqf-b">' + q + esc(m.text || '') + t + '</div>';
     }
     var rxRow = reactionsHTML(m);
-    var tools = '<div class="mqf-tools"><button class="mqf-del" type="button" data-react="' + esc(m.id) + '">😊 تفاعل</button>' +
-      (mine ? '<button class="mqf-del" type="button" data-del="' + esc(m.id) + '">🗑 حذف</button>' : '') + '</div>';
-    return '<div class="mqf-msg ' + (mine ? 'out' : 'in') + '" id="mqfMsg_' + esc(m.id) + '" data-id="' + esc(m.id) + '">' +
+    var tools = pend
+      ? '<div class="mqf-tools"><button class="mqf-del" type="button" data-retry="' + esc(m.id) + '">↻ إرسال دلوقتي</button>' +
+        '<button class="mqf-del" type="button" data-qdel="' + esc(m.id) + '">🗑 حذف</button></div>'
+      : '<div class="mqf-tools"><button class="mqf-del" type="button" data-react="' + esc(m.id) + '">😊 تفاعل</button>' +
+        (mine ? '<button class="mqf-del" type="button" data-del="' + esc(m.id) + '">🗑 حذف</button>' : '') + '</div>';
+    return '<div class="mqf-msg ' + (mine ? 'out' : 'in') + (pend ? ' mqf-pend' : '') + '" id="mqfMsg_' + esc(m.id) + '" data-id="' + esc(m.id) + '">' +
       (mine ? '' : '<span class="mqf-who">' + esc(m.name || 'مشرف') + '</span>') + inner + rxRow + tools + '</div>';
   }
 
   function render(){
     if(!S.open || !S.mid) return;
     var mid = S.mid;
+    var keepTop = bodyEl.scrollTop;
+    var nearB = (bodyEl.scrollHeight - bodyEl.scrollTop - bodyEl.clientHeight) < 90;
     $id('mqfTitle').textContent = mname(mid);
     var mo = mosqueObj(mid), n = 0;
     try { n = Object.keys((mo && mo.sups) || {}).length; } catch(e){}
-    $id('mqfSub').textContent = 'منتدى المشرفين · ' + (n ? n + ' مشرف' : 'خاص بمسجدك');
-    if(!S.msgs.length){
+    var pendList = qLoad(mid);
+    $id('mqfSub').textContent = 'منتدى المشرفين · ' + (pendList.length ? pendList.length + ' في الانتظار' : (n ? n + ' مشرف' : 'خاص بمسجدك'));
+    if(!S.msgs.length && !pendList.length){
       bodyEl.innerHTML = '<div id="mqfEmpty">' + icon('chat') + 'مفيش رسائل لسه في منتدى ' + esc(mname(mid)) +
         '.<br>ابعت أول رسالة للمشرفين.</div>';
       return;
@@ -9936,8 +9976,15 @@ html.dark #mqfLock h3{color:#e8eef4}
       if(d !== lastDay){ html += '<div class="mqf-day"><span>' + d + '</span></div>'; lastDay = d; }
       html += bubble(m);
     });
+    pendList.forEach(function(p){
+      p.id = p.qid; p._pending = true;
+      var pd = fmtDay(p.ts);
+      if(pd !== lastDay){ html += '<div class="mqf-day"><span>' + pd + '</span></div>'; lastDay = pd; }
+      html += bubble(p);
+    });
     bodyEl.innerHTML = html;
-    bodyEl.scrollTop = bodyEl.scrollHeight;
+    bodyEl.scrollTop = nearB ? bodyEl.scrollHeight : keepTop;
+    queueRead();
   }
 
   function showLock(){
@@ -9966,6 +10013,8 @@ html.dark #mqfLock h3{color:#e8eef4}
     document.body.style.overflow = 'hidden'; bodyLockedByUs = true;
     setSeen(mid); paintBadge(0);
     setTimeout(function(){ bodyEl.scrollTop = bodyEl.scrollHeight; }, 40);
+    setTimeout(markVisibleRead, 400);
+    setTimeout(flushQueue, 700);
   }
   function closePanel(){
     S.open = false;
@@ -9973,6 +10022,7 @@ html.dark #mqfLock h3{color:#e8eef4}
     back.classList.remove('on');
     if(bodyLockedByUs){ document.body.style.overflow = ''; bodyLockedByUs = false; }
     menu.classList.remove('on');
+    try { hideTk(); } catch(e){}
     try { hideRx(); } catch(e){}
     if(S.rec) cancelRec();
   }
@@ -10232,12 +10282,19 @@ html.dark #mqfLock h3{color:#e8eef4}
   /* ===== إرسال نص ===== */
   function push(payload){
     var d = db(), mid = S.mid;
-    if(!d || !mid) return Promise.reject();
+    if(!mid) return Promise.reject();
     var msg = { dev: dev(), name: myName(), ts: Date.now() };
     for(var k in payload){ if(Object.prototype.hasOwnProperty.call(payload,k)) msg[k] = payload[k]; }
     if(S.reply) msg.reply = { id: S.reply.id, name: S.reply.name, text: S.reply.text };
     clearReply();
-    return d.ref('masjeds_forums/' + mid + '/messages').push(msg).catch(function(){ toast('مش قادر أبعت — اتحقق من الاتصال'); });
+    var off = false;
+    try { off = (navigator.onLine === false); } catch(e){}
+    if(off || !d){ queueIt(mid, msg); return Promise.resolve(); }
+    return d.ref('masjeds_forums/' + mid + '/messages').push(msg).then(function(){
+      flushQueue();
+    }).catch(function(){
+      queueIt(mid, msg);
+    });
   }
   function sendText(){
     var v = input.value.trim();
@@ -10406,6 +10463,12 @@ html.dark #mqfLock h3{color:#e8eef4}
 
   /* ===== حذف / تكبير صورة ===== */
   bodyEl.addEventListener('click', function(e){
+    var rt = e.target.closest && e.target.closest('[data-retry]');
+    if(rt){ toast('بحاول أبعت…'); flushQueue(); return; }
+    var qd = e.target.closest && e.target.closest('[data-qdel]');
+    if(qd){ qRemove(S.mid, qd.getAttribute('data-qdel')); render(); toast('اتشالت من الانتظار'); return; }
+    var tk = e.target.closest && e.target.closest('[data-tk]');
+    if(tk){ e.preventDefault(); e.stopPropagation(); showTk(tk.getAttribute('data-tk')); return; }
     var go = e.target.closest && e.target.closest('[data-goto]');
     if(go){
       var target = document.getElementById('mqfMsg_' + go.getAttribute('data-goto'));
@@ -10499,7 +10562,157 @@ html.dark #mqfLock h3{color:#e8eef4}
   /* ===== حفظ الصورة على الجهاز ===== */
   function msgById(id){
     for(var i = 0; i < S.msgs.length; i++){ if(S.msgs[i].id === id) return S.msgs[i]; }
+
     return null;
+  }
+  /* ===== علامات القراءة (زي واتساب) ===== */
+  var CLOCK_HTML = '<span class="mqf-tk pend" title="في الانتظار — هتتبعت أول ما النت يرجع"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.4"/><path d="M7 3.9v3.3l2.1 1.5"/></svg></span>';
+  var TK_ONE = '<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1.6 6.6 4.9 9.9 11.8 2.4"/></svg>';
+  var TK_TWO = '<svg viewBox="0 0 20 12" aria-hidden="true"><path d="M1.2 6.6 4.5 9.9 11.4 2.4"/><path d="M7.4 6.6 10.7 9.9 17.6 2.4"/></svg>';
+  function dk(x){ return String(x == null ? '' : x).replace(/[.#$\[\]\/]/g, '_'); }
+  function supName(v){
+    if(v == null) return 'مشرف';
+    if(typeof v === 'string'){ var t = v.trim(); return t || 'مشرف'; }
+    var n = (v.name || v.sup || v.title || '');
+    return String(n).trim() || 'مشرف';
+  }
+  function supsOf(mid){
+    var mo = mosqueObj(mid), out = [];
+    try {
+      var sp = (mo && mo.sups) || {};
+      Object.keys(sp).forEach(function(d){ out.push({ dev: String(d), name: supName(sp[d]) }); });
+    } catch(e){}
+    return out;
+  }
+  function peersOf(mid){
+    var me = dev(), list = supsOf(mid), out = [];
+    for(var i = 0; i < list.length; i++){ if(list[i].dev !== me) out.push(list[i]); }
+    return out;
+  }
+  function tickState(m, mid){
+    var others = peersOf(mid), rb = m.readBy || {}, dl = m.deliveredTo || {};
+    if(!others.length) return 'sent';
+    var allRead = true, allDeliv = true, anyRead = false;
+    for(var i = 0; i < others.length; i++){
+      var k = dk(others[i].dev);
+      if(rb[k]) anyRead = true; else allRead = false;
+      if(!dl[k]) allDeliv = false;
+    }
+    if(allRead) return 'read';
+    if(allDeliv || anyRead) return 'deliv';
+    return 'sent';
+  }
+  function tickHTML(m, mid){
+    var st = tickState(m, mid);
+    return '<button type="button" class="mqf-tk ' + st + '" data-tk="' + esc(m.id) + '" aria-label="حالة القراءة">' +
+      (st === 'sent' ? TK_ONE : TK_TWO) + '</button>';
+  }
+  /* ===== طابور الإرسال وقت ما النت قاطع ===== */
+  function qKey(mid){ return 'mqf_q_' + mid; }
+  function qLoad(mid){
+    try { var a = JSON.parse(localStorage.getItem(qKey(mid)) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; }
+  }
+  function qSave(mid, arr){
+    try { localStorage.setItem(qKey(mid), JSON.stringify(arr)); return true; } catch(e){ return false; }
+  }
+  function qRemove(mid, qid){
+    var a = qLoad(mid).filter(function(x){ return x && x.qid !== qid; });
+    qSave(mid, a);
+  }
+  function queueIt(mid, msg){
+    var q = qLoad(mid);
+    if(q.length >= 12){ toast('الطابور مليان — استنى النت يرجع شوية'); return; }
+    msg.qid = 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    q.push(msg);
+    if(!qSave(mid, q)){ toast('مساحة الجهاز مش كفاية لحفظ الرسالة'); return; }
+    if(S.open && S.mid === mid) render();
+    toast('📥 في الانتظار — هتتبعت لوحدها أول ما النت يرجع');
+  }
+  var flushing = false;
+  function flushQueue(){
+    if(flushing) return;
+    var mid = S.mid, d = db();
+    if(!mid || !d) return;
+    var arr = qLoad(mid);
+    if(!arr.length) return;
+    try { if(navigator.onLine === false) return; } catch(e){}
+    flushing = true;
+    var i = 0, moved = false;
+    function step(){
+      if(i >= arr.length){ flushing = false; if(moved && S.open) render(); return; }
+      var p = arr[i++];
+      var msg = { dev: p.dev || dev(), name: p.name || myName(), ts: p.ts || Date.now() };
+      ['type','text','data','dur','reply'].forEach(function(k){ if(p[k] != null) msg[k] = p[k]; });
+      d.ref('masjeds_forums/' + mid + '/messages').push(msg).then(function(){
+        qRemove(mid, p.qid); moved = true; step();
+      }).catch(function(){
+        flushing = false;
+        if(S.open) render();
+      });
+    }
+    step();
+  }
+  function markDelivered(mid, arr){
+    var d = db(), me = dk(dev());
+    if(!d || !me || !arr || !arr.length) return;
+    var batch = {}, n = 0, now = Date.now();
+    for(var i = arr.length - 1; i >= 0 && n < 40; i--){
+      var m = arr[i];
+      if(!m || !m.id || m.dev === dev()) continue;
+      if(m.deliveredTo && m.deliveredTo[me]) continue;
+      batch['masjeds_forums/' + mid + '/messages/' + m.id + '/deliveredTo/' + me] = now;
+      m.deliveredTo = m.deliveredTo || {}; m.deliveredTo[me] = now;
+      n++;
+    }
+    if(n) d.ref().update(batch).catch(function(){});
+  }
+  var rcTimer = 0;
+  function markVisibleRead(){
+    if(!S.open || !S.mid) return;
+    var d = db(), me = dk(dev());
+    if(!d || !me) return;
+    var b = bodyEl.getBoundingClientRect(), batch = {}, n = 0, now = Date.now();
+    for(var i = 0; i < S.msgs.length; i++){
+      var m = S.msgs[i];
+      if(!m || !m.id || m.dev === dev()) continue;
+      if(m.readBy && m.readBy[me]) continue;
+      var el = document.getElementById('mqfMsg_' + m.id);
+      if(!el) continue;
+      var r = el.getBoundingClientRect();
+      if(r.bottom > b.top + 6 && r.top < b.bottom - 6){
+        batch['masjeds_forums/' + S.mid + '/messages/' + m.id + '/readBy/' + me] = now;
+        m.readBy = m.readBy || {}; m.readBy[me] = now;
+        if(!(m.deliveredTo && m.deliveredTo[me])) batch['masjeds_forums/' + S.mid + '/messages/' + m.id + '/deliveredTo/' + me] = now;
+        m.deliveredTo = m.deliveredTo || {}; m.deliveredTo[me] = now;
+        n++;
+      }
+    }
+    if(n) d.ref().update(batch).catch(function(){});
+  }
+  function queueRead(){ clearTimeout(rcTimer); rcTimer = setTimeout(markVisibleRead, 300); }
+  function hideTk(){ var p = $id('mqfTkPop'); if(p) p.classList.remove('on'); }
+  function showTk(id){
+    var m = msgById(id), pop = $id('mqfTkPop'), bd = $id('mqfTkBody');
+    if(!m || !pop || !bd) return;
+    var others = peersOf(S.mid), rb = m.readBy || {}, dl = m.deliveredTo || {};
+    var read = [], deliv = [], not = [];
+    others.forEach(function(o){
+      var k = dk(o.dev);
+      if(rb[k]) read.push(o.name);
+      else if(dl[k]) deliv.push(o.name);
+      else not.push(o.name);
+    });
+    var h = '';
+    if(!others.length){
+      h = '<div class="mqf-tkr"><span class="mqf-tkn">مفيش مشرفين تانيين على المسجد ده لسه — الرسالة محفوظة على السيرفر وبس.</span></div>';
+    } else {
+      h += '<div class="mqf-tkr read"><span class="mqf-tki">' + TK_TWO + '</span><span class="mqf-tkn"><b>شافها (' + read.length + '):</b> ' + (read.length ? esc(read.join('، ')) : 'محدش لسه') + '</span></div>';
+      if(deliv.length) h += '<div class="mqf-tkr"><span class="mqf-tki">' + TK_TWO + '</span><span class="mqf-tkn"><b>وصلت لجهازهم (' + deliv.length + '):</b> ' + esc(deliv.join('، ')) + '</span></div>';
+      var notTxt = not.length ? esc(not.join('، ')) : (deliv.length ? 'مفيش — اللي فوق وصلتهم بس ما فتحوهاش' : 'كلهم شافوها 👌');
+      h += '<div class="mqf-tkr"><span class="mqf-tki">' + TK_ONE + '</span><span class="mqf-tkn"><b>لسه (' + not.length + '):</b> ' + notTxt + '</span></div>';
+    }
+    bd.innerHTML = h;
+    pop.classList.add('on');
   }
   function imgName(m){
     var d = new Date(m.ts || Date.now());
@@ -10570,6 +10783,21 @@ html.dark #mqfLock h3{color:#e8eef4}
       if(document.body.style.overflow === 'hidden' && bodyLockedByUs){ document.body.style.overflow = ''; bodyLockedByUs = false; }
     } catch(e){}
   }, 1500);
+
+  bodyEl.addEventListener('scroll', queueRead, { passive: true });
+  window.addEventListener('online', function(){ toast('✅ النت رجع — ببعت اللي في الانتظار'); flushQueue(); });
+  window.addEventListener('offline', function(){ toast('📴 النت قاطع — الرسايل هتتحفظ وتتبعت لوحدها'); });
+  setInterval(flushQueue, 5000);
+  var tkX = $id('mqfTkX');
+  if(tkX) tkX.addEventListener('click', function(e){ e.stopPropagation(); hideTk(); });
+  document.addEventListener('click', function(e){
+    try {
+      var pop = $id('mqfTkPop');
+      if(!pop || !pop.classList.contains('on')) return;
+      if(e.target.closest && (e.target.closest('#mqfTkPop') || e.target.closest('[data-tk]'))) return;
+      hideTk();
+    } catch(err){}
+  });
 
   /* لو المستخدم خرج من المسجد والمنتدى مفتوح */
   setInterval(function(){
