@@ -9479,5 +9479,1104 @@ function v6SupUnblock() {
 })();
 
 </script>
+
+<!-- ===== منتدى المشرفين لكل مسجد (إضافة) ===== -->
+<style id="mqfStyle">
+#mqfFab{position:fixed;left:0;top:0;transform:translate3d(0,0,0);will-change:transform;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;z-index:11500;display:none;align-items:center;justify-content:center;width:46px;height:46px;padding:0;border:2px solid rgba(213,179,107,.8);border-radius:50%;background:radial-gradient(circle at 30% 25%,#1d8f74,#0b4a40);color:#fff;box-shadow:0 8px 18px rgba(12,63,55,.35);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .18s ease}
+#mqfFab.on{display:flex}
+#mqfFab>svg{width:24px;height:24px;fill:#fff}
+#mqfHalo{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;border:2px dashed rgba(213,179,107,.6);background:rgba(213,179,107,.09);display:none;pointer-events:none}
+#mqfFab.mqf-move{border-color:#f5df9e;box-shadow:0 0 0 4px rgba(213,179,107,.45),0 0 0 9px rgba(213,179,107,.16),0 8px 18px rgba(12,63,55,.35)}
+#mqfFab.mqf-move #mqfHalo{display:block}
+#mqfBadge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#e11d48;color:#fff;font:800 10.5px/18px 'Cairo',sans-serif;text-align:center;border:2px solid #0c3f37;box-sizing:content-box}
+#mqfBadge.off{display:none}
+#mqfCancelMove{position:fixed;z-index:11502;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);display:none;align-items:center;gap:6px;background:#20313a;color:#fff;border:0;border-radius:99px;padding:8px 14px;font-family:'Cairo',sans-serif;font-size:12.5px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.3);cursor:pointer}
+#mqfEye svg,#mqfDl svg{width:15px;height:15px;fill:#fff}
+#mqfDl{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;flex:none;cursor:pointer;margin-inline-end:6px}
+#mqfEye{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:14px;flex:none;cursor:pointer;margin-inline-end:6px}
+#mqfBack{position:fixed;inset:0;z-index:11900;background:rgba(10,30,36,.5);display:none}
+#mqfBack.on{display:block}
+#mqfSheet{position:fixed;z-index:12000;inset:0;display:none;flex-direction:column;background:#eef4f1;font-family:'Cairo',sans-serif;direction:rtl;padding-bottom:env(safe-area-inset-bottom,0px)}
+#mqfSheet.on{display:flex}
+@media(min-width:820px){#mqfSheet{inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:min(560px,94vw);height:min(88vh,860px);border-radius:24px;box-shadow:0 30px 80px rgba(8,29,38,.45);border:1px solid rgba(213,179,107,.45);overflow:hidden}}
+#mqfHead{display:flex;align-items:center;gap:10px;padding:12px 13px;padding-top:calc(12px + env(safe-area-inset-top,0px));background:linear-gradient(112deg,#102633 0%,#153e42 55%,#126b56 100%);color:#fff;border-bottom:2px solid #d5b36b;flex:none}
+#mqfHead .mqf-av{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);flex:none}
+#mqfHead .mqf-av svg{width:21px;height:21px;fill:#fff}
+#mqfHead .mqf-tt{min-width:0;flex:1}
+#mqfHead h2{font-size:14px;font-weight:800;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mqfHead p{margin:1px 0 0;font-size:11px;opacity:.82;display:flex;align-items:center;gap:5px}
+#mqfHead p i{width:6px;height:6px;border-radius:50%;background:#4ade80;display:inline-block}
+#mqfClose{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:15px;flex:none;cursor:pointer}
+#mqfBody{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:13px 11px 8px;display:flex;flex-direction:column;background:radial-gradient(circle at 20% 10%,rgba(199,164,91,.09),transparent 45%),linear-gradient(180deg,#f4f9f6,#e9f1ed)}
+#mqfBody>*{flex:none}
+#mqfBody>*:first-child{margin-top:auto}
+.mqf-day{text-align:center;margin:5px 0 12px}
+.mqf-day span{font-size:10.5px;color:#4b6157;background:rgba(255,255,255,.9);border:1px solid #dbe7e0;border-radius:99px;padding:3px 11px}
+.mqf-msg{display:flex;flex-direction:column;max-width:86%;margin-bottom:9px;touch-action:pan-y}
+.mqf-msg.in{align-self:flex-start;align-items:flex-start}
+.mqf-msg.out{align-self:flex-end;align-items:flex-end}
+.mqf-msg .mqf-who{font-size:10.5px;font-weight:800;color:#176b5b;margin:0 6px 3px}
+.mqf-b{position:relative;padding:8px 11px 6px;border-radius:15px;font-size:13px;line-height:1.6;box-shadow:0 2px 7px rgba(20,42,53,.08);word-break:break-word;white-space:pre-wrap;max-width:100%;box-sizing:border-box}
+.mqf-msg.in .mqf-b{background:#fff;border:1px solid #e2ece6;border-top-right-radius:5px;color:#20313a}
+.mqf-msg.out .mqf-b{background:linear-gradient(180deg,#0e7a5b,#0a6650);color:#fff;border:1px solid #0a5b48;border-top-left-radius:5px}
+.mqf-b .mqf-t{display:block;font-size:10px;opacity:.65;margin-top:3px;text-align:left}
+.mqf-msg.out .mqf-b .mqf-t{color:#d7f0e5}
+.mqf-b img{display:block;max-width:100%;border-radius:10px;margin-bottom:3px;cursor:zoom-in}
+.mqf-b.mqf-media{padding:5px 5px 3px}
+.mqf-b.mqf-media .mqf-cap{padding:2px 5px 0}
+.mqf-audio{display:flex;flex-direction:column;gap:3px;min-width:210px}
+.mqf-audio .mqf-arow{display:flex;align-items:center;gap:6px;font-size:11px;opacity:.88}
+.mqf-audio .mqf-arow svg{width:13px;height:13px;fill:currentColor}
+.mqf-audio audio{width:100%;height:32px;display:block;border-radius:8px}
+.mqf-del{align-self:flex-end;margin-top:1px;background:none;border:0;color:#9aa9b2;font-size:9.5px;padding:1px 5px;cursor:pointer;opacity:.85;font-family:'Cairo',sans-serif}
+.mqf-del:active{opacity:1;color:#e11d48}
+#mqfEmpty{text-align:center;color:#6b7f76;font-size:12.5px;padding:26px 18px;line-height:1.9}
+#mqfEmpty svg{width:36px;height:36px;fill:#b7c6bf;margin:0 auto 8px;display:block}
+#mqfLock{flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 24px;gap:7px;background:linear-gradient(180deg,#f4f9f6,#e9f1ed)}
+#mqfLock.on{display:flex}
+#mqfLock svg{width:44px;height:44px;fill:#94a3b8}
+#mqfLock h3{margin:0;font-size:15px;font-weight:800;color:#20313a}
+#mqfLock p{margin:0;font-size:12.5px;color:#64748b;line-height:1.8;max-width:300px}
+#mqfComposer{flex:none;display:flex;align-items:flex-end;gap:6px;padding:7px 8px 8px;background:#fff;border-top:1px solid #e2e8f0;position:relative}
+.mqf-cb{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#f1f5f9;border:1px solid #e2e8f0;color:#334155;font-size:17px;flex:none;cursor:pointer}
+.mqf-cb svg{width:19px;height:19px;fill:currentColor}
+.mqf-cb:active{transform:scale(.94)}
+.mqf-cb.mqf-send{background:linear-gradient(180deg,#0d8a63,#047857);border-color:#0a6b52;color:#fff}
+.mqf-cb.mqf-mic{background:linear-gradient(180deg,#0e7a5b,#0a5f4a);border-color:#0a5b48;color:#fff}
+#mqfInput{flex:1;min-width:0;border:1px solid #e2e8f0;background:#f6f8f9;border-radius:14px;padding:9px 11px;font-family:'Cairo',sans-serif;font-size:13.5px;color:#20313a;resize:none;max-height:100px;line-height:1.5;outline:none}
+#mqfInput::placeholder{color:#94a3b8;font-size:12.5px}
+#mqfMenu{position:absolute;bottom:56px;left:8px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 10px 26px rgba(8,29,38,.16);padding:5px;display:none;min-width:190px;z-index:3}
+#mqfMenu.on{display:block}
+#mqfMenu button{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border:0;background:none;border-radius:10px;font-family:'Cairo',sans-serif;font-size:12.5px;font-weight:600;color:#20313a;text-align:right;cursor:pointer}
+#mqfMenu button:active{background:#f1f5f9}
+#mqfMenu svg{width:16px;height:16px;fill:#176b5b}
+#mqfRec{display:none;align-items:center;gap:9px;padding:9px 11px;background:#fff7f8;border-top:1px solid #fbd5dd;flex:none}
+#mqfRec.on{display:flex}
+#mqfRec .mqf-dot{width:10px;height:10px;border-radius:50%;background:#e11d48;animation:mqfblink 1s infinite}
+@keyframes mqfblink{50%{opacity:.25}}
+#mqfRecT{font-size:13px;font-weight:800;color:#9f1239;font-variant-numeric:tabular-nums}
+#mqfRec .mqf-hint{font-size:11px;color:#9f1239;opacity:.85}
+#mqfRec .mqf-sp{flex:1}
+#mqfRec button{font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;padding:7px 12px;border-radius:10px;cursor:pointer}
+#mqfRecX{background:#fff;border:1px solid #f3c6d1;color:#9f1239}
+#mqfRecS{background:linear-gradient(180deg,#0d8a63,#047857);border:0;color:#fff}
+
+#mqfFab.mqf-move{animation:mqfpulse 1.4s ease-in-out infinite}
+@keyframes mqfpulse{0%,100%{box-shadow:0 0 0 4px rgba(213,179,107,.45),0 0 0 9px rgba(213,179,107,.18),0 8px 18px rgba(12,63,55,.35)}50%{box-shadow:0 0 0 6px rgba(213,179,107,.6),0 0 0 14px rgba(213,179,107,.12),0 8px 18px rgba(12,63,55,.35)}}
+.mqf-quote{display:block;border-inline-start:3px solid #d5b36b;background:rgba(255,255,255,.16);border-radius:8px;padding:4px 8px;margin-bottom:5px;cursor:pointer}
+.mqf-msg.in .mqf-quote{background:#f1f7f4;border-inline-start-color:#176b5b}
+.mqf-quote b{display:block;font-size:10.5px;font-weight:800;opacity:.95}
+.mqf-quote span{display:block;font-size:10.5px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.mqf-flash{animation:mqfflash 1.1s ease}
+@keyframes mqfflash{0%,100%{background:transparent}30%{background:rgba(213,179,107,.35)}}
+#mqfReply{display:none;align-items:center;gap:8px;padding:6px 10px;background:#f1f7f4;border-top:1px solid #e2e8f0;flex:none}
+#mqfReply.on{display:flex}
+#mqfReply .mqf-rq{flex:1;min-width:0;border-inline-start:3px solid #176b5b;padding-inline-start:7px}
+#mqfReply b{display:block;font-size:11px;font-weight:800;color:#176b5b}
+#mqfReply span{display:block;font-size:10.5px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mqfReply button{width:28px;height:28px;border-radius:9px;border:1px solid #e2e8f0;background:#fff;color:#64748b;font-size:12px;cursor:pointer;flex:none}
+#mqfPerm{position:fixed;inset:0;z-index:13600;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(8,20,30,.55);direction:rtl}
+#mqfPerm.on{display:flex}
+#mqfPerm .mqf-pc{width:100%;max-width:340px;background:#fff;border-radius:20px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:'Cairo',sans-serif;text-align:center}
+#mqfPerm .mqf-pi{width:52px;height:52px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;background:#e7f5ef;color:#047857}
+#mqfPerm .mqf-pi svg{width:26px;height:26px;fill:currentColor}
+#mqfPerm h3{margin:0 0 6px;font-size:15px;font-weight:800;color:#20313a}
+#mqfPerm p{margin:0 0 10px;font-size:12.5px;line-height:1.8;color:#475569}
+#mqfPerm ol{margin:0 0 10px;padding-inline-start:18px;text-align:right;font-size:12px;line-height:1.9;color:#475569}
+#mqfPerm .mqf-pb{width:100%;border:0;border-radius:12px;padding:11px;font-family:'Cairo',sans-serif;font-weight:800;font-size:13px;cursor:pointer;margin-top:6px}
+#mqfPerm .mqf-pb.main{background:#047857;color:#fff}
+#mqfPerm .mqf-pb.alt{background:#eef4f1;color:#20313a;border:1px solid #dbe7e0}
+#mqfPerm .mqf-pb.x{background:transparent;color:#94a3b8;font-weight:700;font-size:12px}
+html.dark #mqfPerm .mqf-pc{background:#10202b;color:#e8eef4}
+html.dark #mqfPerm h3{color:#e8eef4}
+html.dark #mqfPerm p,html.dark #mqfPerm ol{color:#a9b7c6}
+html.dark #mqfReply{background:#10202b;border-color:#1e3644}
+html.dark #mqfReply button{background:#152a36;border-color:#1e3644;color:#a9b7c6}
+
+.mqf-save{display:inline-flex;align-items:center;gap:4px;margin:2px 4px 3px 0;padding:4px 9px;border-radius:9px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.18);color:inherit;font-family:'Cairo',sans-serif;font-size:10.5px;font-weight:700;cursor:pointer}
+.mqf-msg.in .mqf-save{border-color:#cdeade;background:#eef7f2;color:#0b5c46}
+.mqf-save:active{opacity:.75}
+#mqfViewer{flex-direction:column;gap:12px}
+#mqfViewer img{flex:0 1 auto}
+.mqf-vbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.mqf-vbtns button{font-family:'Cairo',sans-serif;font-size:12.5px;font-weight:800;padding:9px 14px;border-radius:11px;border:0;cursor:pointer}
+#mqfVSave{background:linear-gradient(180deg,#0d8a63,#047857);color:#fff}
+#mqfVOpen{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3)}
+#mqfVClose{background:transparent;color:#cbd5e1;font-weight:700}
+
+.mqf-rx{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px;padding:0 2px}
+.mqf-tools{display:flex;gap:2px;margin-top:1px;align-self:flex-end}
+.mqf-rxc{border:1px solid #dbe7e0;background:#fff;border-radius:99px;padding:1px 8px;font-size:12px;line-height:1.7;cursor:pointer;font-family:'Cairo',sans-serif}
+.mqf-rxc b{font-size:10.5px;font-weight:800;color:#176b5b}
+.mqf-rxc.mine{background:#e7f5ef;border-color:#bfe3d3}
+#mqfRx{position:fixed;z-index:12500;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:4px;padding:6px 8px;background:#fff;border:1px solid #e2e8f0;border-radius:99px;box-shadow:0 12px 30px rgba(8,29,38,.25);transition:.16s}
+#mqfRx.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#mqfRx button{border:0;background:none;font-size:22px;line-height:1;padding:5px 6px;border-radius:99px;cursor:pointer}
+#mqfRx button:active{background:#f1f5f9;transform:scale(1.15)}
+#mqfRx .mqf-rxx{font-size:13px;color:#94a3b8;padding:5px 8px}
+html.dark #mqfRx{background:#10202b;border-color:#1e3644}
+html.dark .mqf-rxc{background:#152a36;border-color:#24404f;color:#e8eef4}
+html.dark .mqf-rxc.mine{background:#123a2f;border-color:#1f6b52}
+#mqfViewer{position:fixed;inset:0;z-index:13500;background:rgba(6,20,24,.95);display:none;align-items:center;justify-content:center;padding:12px}
+#mqfViewer.on{display:flex}
+#mqfViewer img{max-width:100%;max-height:88vh;border-radius:10px}
+#mqfToast{position:fixed;z-index:14550;left:50%;bottom:80px;transform:translate(-50%,12px);opacity:0;background:#20313a;color:#fff;font-family:'Cairo',sans-serif;font-size:12.5px;font-weight:600;padding:9px 14px;border-radius:12px;max-width:88vw;text-align:center;pointer-events:none;transition:.2s}
+#mqfToast.on{opacity:1;transform:translate(-50%,0)}
+html.dark #mqfBody{background:#0d1b24}
+html.dark .mqf-msg.in .mqf-b{background:#152a36;border-color:#24404f;color:#e8eef4}
+html.dark #mqfComposer{background:#10202b;border-color:#1e3644}
+html.dark #mqfInput{background:#0b1a24;border-color:#1e3644;color:#e8eef4}
+html.dark #mqfMenu{background:#10202b;border-color:#1e3644}
+html.dark #mqfMenu button{color:#e8eef4}
+html.dark #mqfLock{background:#0d1b24}
+html.dark #mqfLock h3{color:#e8eef4}
+</style>
+<script id="mqfDom">
+(function(){
+  if(document.getElementById('mqfFab')) return;
+  var ICON = {
+    mosque:'<svg viewBox="0 0 24 24"><path d="M12 2.1c-1.9 1.7-3 3.5-3 5.1 0 1 .4 1.8 1.1 2.5H9.1V21h5.8V9.7h-1c.7-.7 1.1-1.5 1.1-2.5 0-1.6-1.1-3.4-3-5.1Z"/><path d="M4.2 21V10.9l1.5-1.1V8.2h1.1v1.6l1.4 1.1V21H4.2Z"/><path d="M15.8 21V10.9l1.5-1.1V8.2h1.1v1.6l1.4 1.1V21h-4Z"/></svg>',
+    chat:'<svg viewBox="0 0 24 24"><path d="M12 3C6.9 3 3 6.5 3 10.8c0 2.3 1.1 4.3 2.9 5.7-.1.9-.6 2.2-1.6 3.3 1.9-.1 3.4-.8 4.4-1.5 1 .3 2.1.4 3.3.4 5.1 0 9-3.5 9-7.9S17.1 3 12 3Z"/></svg>',
+    plus:'<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z"/></svg>',
+    mic:'<svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-4 4.9V19h3v2H8v-2h3v-3.1A5 5 0 0 1 7 11h2a3 3 0 0 0 6 0h2Z"/></svg>',
+    send:'<svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6v6.4L16 12 3.4 14v6.4Z"/></svg>',
+    img:'<svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 2v9.6l4.2-4.2 3.1 3.1 3-3L20 18V6H4Z"/></svg>',
+    aud:'<svg viewBox="0 0 24 24"><path d="M19 3v11.1a3.2 3.2 0 1 1-2-3V7.6l-6 1.2v8.3a3.2 3.2 0 1 1-2-3V6.3L19 3Z"/></svg>',
+    lock:'<svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm0 2a3 3 0 0 1 3 3v3H9V7a3 3 0 0 1 3-3Z"/></svg>',
+    close:'<svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4 6.4 5Z"/></svg>',
+    dl:'<svg viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.3-3.3 1.4 1.4L12 16 6.3 10.3l1.4-1.4L11 12.2V3Z"/><path d="M5 18h14v2H5v-2Z"/></svg>',
+    reply:'<svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6v-4.2c4.5 0 7.4 1.6 9.5 4.6-.4-5.7-3.7-8.6-9.5-8.6V4Z"/></svg>',
+    eye:'<svg viewBox="0 0 24 24"><path d="M12 5c-5 0-9 4.5-10 7 1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7Zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></svg>'
+  };
+  window.__mqfIcon = function(n){ return ICON[n] || ''; };
+
+  var fab = document.createElement('button');
+  fab.id = 'mqfFab'; fab.type = 'button'; fab.setAttribute('aria-label','منتدى مشرفي المسجد');
+  fab.innerHTML = '<span id="mqfHalo"></span>' + ICON.chat + '<span id="mqfBadge" class="off">0</span>';
+  document.body.appendChild(fab);
+
+  var back = document.createElement('div'); back.id = 'mqfBack'; document.body.appendChild(back);
+
+  var sheet = document.createElement('section');
+  sheet.id = 'mqfSheet'; sheet.setAttribute('aria-hidden','true');
+  sheet.innerHTML =
+    '<header id="mqfHead"><div class="mqf-av">' + ICON.mosque + '</div>' +
+      '<div class="mqf-tt"><h2 id="mqfTitle">منتدى المشرفين</h2><p><i></i><span id="mqfSub">—</span></p></div>' +
+      '<button id="mqfEye" type="button" title="إخفاء / إظهار زر الشات">' + ICON.eye + '</button>' +
+      '<button id="mqfDl" type="button" title="نزّل تطبيق الأندرويد">' + ICON.dl + '</button>' +
+      '<button id="mqfClose" type="button" aria-label="إغلاق">' + ICON.close + '</button></header>' +
+    '<div id="mqfBody"></div>' +
+    '<div id="mqfLock">' + ICON.lock + '<h3>المنتدى للمشرفين بس</h3><p>لازم تكون مشرف على المسجد ده عشان تقرأ أو تبعت في منتداه.</p></div>' +
+    '<div id="mqfRec"><span class="mqf-dot"></span><span id="mqfRecT">0:00</span><span class="mqf-hint">جاري التسجيل…</span><span class="mqf-sp"></span>' +
+      '<button id="mqfRecX" type="button">إلغاء</button><button id="mqfRecS" type="button">إرسال</button></div>' +
+    '<div id="mqfReply"><div class="mqf-rq"><b id="mqfReplyName">رد</b><span id="mqfReplyText"></span></div><button id="mqfReplyX" type="button" aria-label="إلغاء الرد">✕</button></div>' +
+    '<div id="mqfComposer">' +
+      '<button class="mqf-cb" id="mqfPlus" type="button" aria-label="إرفاق">' + ICON.plus + '</button>' +
+      '<div id="mqfMenu"><button type="button" id="mqfImg">' + ICON.img + ' صورة من الجهاز / الكاميرا</button>' +
+        '<button type="button" id="mqfAud">' + ICON.aud + ' ملف صوت من الجهاز</button></div>' +
+      '<input type="file" id="mqfFile" accept="image/*" hidden>' +
+      '<input type="file" id="mqfAudioFile" accept="audio/*" hidden>' +
+      '<textarea id="mqfInput" rows="1" maxlength="1200" placeholder="اكتب رسالة للمشرفين…" enterkeyhint="send"></textarea>' +
+      '<button class="mqf-cb mqf-mic" id="mqfMic" type="button" aria-label="تسجيل صوتي">' + ICON.mic + '</button>' +
+      '<button class="mqf-cb mqf-send" id="mqfSend" type="button" aria-label="إرسال">' + ICON.send + '</button>' +
+    '</div>';
+  document.body.appendChild(sheet);
+
+  var rx = document.createElement('div');
+  rx.id = 'mqfRx';
+  rx.innerHTML = '<button type="button" data-e="👍">👍</button><button type="button" data-e="❤️">❤️</button>' +
+    '<button type="button" data-e="🔥">🔥</button><button type="button" data-e="😂">😂</button>' +
+    '<button type="button" data-e="🙏">🙏</button><button type="button" data-e="✅">✅</button>' +
+    '<button type="button" class="mqf-rxx" data-e="">إلغاء</button>';
+  document.body.appendChild(rx);
+
+  var perm = document.createElement('div');
+  perm.id = 'mqfPerm';
+  perm.innerHTML = '<div class="mqf-pc">' +
+      '<div class="mqf-pi">' + ICON.mic + '</div>' +
+      '<h3 id="mqfPermTitle">علشان تبعت رسالة صوتية</h3>' +
+      '<p id="mqfPermText">التطبيق محتاج إذن الميكروفون عشان يسجل صوتك. أول ما تدوس «اسمح» كروم هيسألك سؤال — اختار «سماح / Allow».</p>' +
+      '<div id="mqfPermSteps" style="display:none"><ol>' +
+        '<li>دوس على أيقونة القفل 🔒 (أو ⋮) جنب عنوان الموقع.</li>' +
+        '<li>اختار «الأذونات» ← «الميكروفون».</li>' +
+        '<li>اختار «سماح»، وبعدين أعد تحميل الصفحة.</li>' +
+      '</ol></div>' +
+      '<button class="mqf-pb main" id="mqfPermAllow">اسمح بالميكروفون</button>' +
+      '<button class="mqf-pb alt" id="mqfPermFile">ابعت ملف صوت من الجهاز</button>' +
+      '<button class="mqf-pb x" id="mqfPermCancel">مش دلوقتي</button>' +
+    '</div>';
+  document.body.appendChild(perm);
+
+  var viewer = document.createElement('div'); viewer.id = 'mqfViewer';
+  viewer.innerHTML = '<img alt=""><div class="mqf-vbtns">' +
+    '<button id="mqfVSave" type="button">⬇ حفظ الصورة في الجهاز</button>' +
+    '<button id="mqfVOpen" type="button">فتح في تاب</button>' +
+    '<button id="mqfVClose" type="button">إغلاق</button></div>';
+  document.body.appendChild(viewer);
+  var toast = document.createElement('div'); toast.id = 'mqfToast'; document.body.appendChild(toast);
+})();
+</script>
+<script id="mqfLogic">
+(function(){
+  if(window.__mqfInit) return; window.__mqfInit = true;
+  var $id = function(i){ return document.getElementById(i); };
+  var fab = $id('mqfFab'), sheet = $id('mqfSheet'), back = $id('mqfBack'), bodyEl = $id('mqfBody'),
+      lockEl = $id('mqfLock'), composer = $id('mqfComposer'), recBar = $id('mqfRec'),
+      input = $id('mqfInput'), badge = $id('mqfBadge'), menu = $id('mqfMenu'),
+      viewer = $id('mqfViewer'), toastEl = $id('mqfToast');
+  var icon = window.__mqfIcon || function(){ return ''; };
+  var S = { mid:null, attachedMid:null, ref:null, msgs:[], open:false, rec:null, lastMax:0, reply:null };
+  var bodyLockedByUs = false;
+
+  function dev(){ try { return String(deviceId || ''); } catch(e){ return ''; } }
+  function myName(){ try { return localStorage.getItem('masjeds_local_supervisor_name') || 'مشرف'; } catch(e){ return 'مشرف'; } }
+  function curMid(){ try { return currentMosqueId || null; } catch(e){ return null; } }
+  function mosqueObj(mid){ try { var a = appData.mosques || []; for(var i=0;i<a.length;i++){ if(a[i] && a[i].id===mid) return a[i]; } } catch(e){} return null; }
+  function mname(mid){ var m = mosqueObj(mid); return m ? (m.name || 'المسجد') : 'المسجد'; }
+  function authed(mid){ try { return !!(mid && typeof v6IsAuthorized === 'function' && v6IsAuthorized(mid)); } catch(e){ return false; } }
+  function db(){ try { return firebase.database(); } catch(e){ return null; } }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function pad(n){ return (n<10?'0':'')+n; }
+  function fmtTime(ts){ var d = new Date(ts||Date.now()); var h = d.getHours(), ap = h>=12?'م':'ص'; h = h%12; if(!h) h=12; return h+':'+pad(d.getMinutes())+' '+ap; }
+  function fmtDay(ts){ var d = new Date(ts), t = new Date();
+    var dd = new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(), tt = new Date(t.getFullYear(),t.getMonth(),t.getDate()).getTime();
+    if(dd===tt) return 'اليوم'; if(dd===tt-86400000) return 'أمس';
+    try { return d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'}); } catch(e){ return ''; } }
+  var tT;
+  function toast(msg){ if(!toastEl) return; toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(tT); tT = setTimeout(function(){ toastEl.classList.remove('on'); }, 2600); }
+  function seenKey(mid){ return 'mqf_seen_' + mid; }
+  function getSeen(mid){ try { return Number(localStorage.getItem(seenKey(mid)) || 0) || 0; } catch(e){ return 0; } }
+  function setSeen(mid){ try { localStorage.setItem(seenKey(mid), String(Date.now())); } catch(e){} }
+
+  /* ===== الاتصال بالمسجد الحالي ===== */
+  function attach(mid){
+    detach();
+    var d = db(); if(!d) return;
+    S.attachedMid = mid; S.mid = mid; S.msgs = []; S.lastMax = 0;
+    S.ref = d.ref('masjeds_forums/' + mid + '/messages').limitToLast(40);
+    S.ref.on('value', function(snap){
+      var v = snap.val() || {}, arr = [];
+      Object.keys(v).forEach(function(k){ var m = v[k]; if(m && typeof m === 'object'){ m.id = k; arr.push(m); } });
+      arr.sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+      var prevMax = S.lastMax;
+      S.msgs = arr;
+      var maxTs = arr.length ? (arr[arr.length-1].ts || 0) : 0;
+      S.lastMax = maxTs;
+      render();
+      if(!S.open){
+        var n = arr.filter(function(m){ return m.dev !== dev() && (m.ts||0) > getSeen(mid); }).length;
+        paintBadge(n);
+        if(prevMax && maxTs > prevMax){
+          var last = arr[arr.length-1];
+          if(last && last.dev !== dev()){
+            var prev = last.type === 'image' ? '📷 صورة' : (last.type === 'audio' ? '🎙️ رسالة صوتية' : String(last.text||'').slice(0,60));
+            toast('📩 ' + (last.name || 'مشرف') + ': ' + prev);
+          }
+        }
+      } else { paintBadge(0); }
+    }, function(){ toast('تعذر تحميل منتدى المسجد — اتحقق من الاتصال'); });
+  }
+  function detach(){
+    if(S.ref){ try { S.ref.off(); } catch(e){} S.ref = null; }
+    S.attachedMid = null;
+  }
+  function paintBadge(n){
+    if(!badge) return;
+    if(n > 0){ badge.textContent = n > 9 ? '9+' : String(n); badge.classList.remove('off'); }
+    else badge.classList.add('off');
+  }
+
+  function anyAppModalOpen(){
+    try {
+      if(document.querySelector('.fixed.inset-0:not(.hidden)')) return true;
+      var ids = ['setupModal','chatModal','miniModal','settingsModal','customConfirmModal'];
+      for(var i = 0; i < ids.length; i++){
+        var el = document.getElementById(ids[i]);
+        if(el && !el.classList.contains('hidden') && el.style.display !== 'none') return true;
+      }
+    } catch(e){}
+    return false;
+  }
+  function fabHidden(){ try { return localStorage.getItem('mqf_fab_hidden') === '1'; } catch(e){ return false; } }
+  function setFabHidden(v){ try { localStorage.setItem('mqf_fab_hidden', v ? '1' : '0'); } catch(e){} applyFab(); }
+
+  function applyFab(){
+    var mid = curMid(), ok = authed(mid);
+    var show = !!(mid && ok && !S.open && !anyAppModalOpen() && !fabHidden());
+    fab.classList.toggle('on', show);
+    fab.classList.toggle('mqf-hidden', fabHidden());
+    var row = document.getElementById('mqfMenuRow');
+    if(row) row.style.display = (mid && ok) ? '' : 'none';
+    var ht = document.getElementById('mqfHideTxt');
+    if(ht) ht.textContent = fabHidden() ? 'إظهار زر المنتدى' : 'إخفاء زر المنتدى';
+    if(mid && ok && S.attachedMid !== mid) attach(mid);
+    if(!(mid && ok) && S.attachedMid) detach();
+  }
+  function tick(){
+    var mid = curMid(), ok = authed(mid);
+    applyFab();
+    if(S.open && !(mid && ok)) showLock();
+  }
+  setInterval(tick, 700);
+  setTimeout(tick, 400);
+
+  /* صف في قائمة التطبيق عشان المنتدى يبقى متاح حتى لو الزر مخفي */
+  function injectMenuRow(){
+    try {
+      if(document.getElementById('mqfMenuRow')) return true;
+      var chatBtn = document.querySelector('button[onclick="openChatModal();"]');
+      if(!chatBtn || !chatBtn.parentNode) return false;
+      var b = document.createElement('button');
+      b.id = 'mqfMenuRow';
+      b.setAttribute('onclick','window.mqfOpen&&window.mqfOpen();try{closeMenuDropdown()}catch(e){}');
+      b.className = 'w-full text-right px-4 py-2.5 text-xs font-bold hover:bg-slate-50 flex items-center justify-between transition border-t border-slate-100';
+      b.innerHTML = '<div class="flex items-center gap-2.5"><i class="fa-solid fa-comment-dots text-emerald-600 text-sm"></i><span>منتدى المسجد</span></div><span class="text-[10px] text-slate-400">مشرفين</span>';
+      chatBtn.parentNode.insertBefore(b, chatBtn.nextSibling);
+      var a = document.createElement('button');
+      a.id = 'mqfApkRow';
+      a.setAttribute('onclick','window.mqfApk&&window.mqfApk();try{closeMenuDropdown()}catch(e){}');
+      a.className = 'w-full text-right px-4 py-2.5 text-xs font-bold hover:bg-slate-50 flex items-center justify-between transition border-t border-slate-100';
+      a.innerHTML = '<div class="flex items-center gap-2.5"><i class="fa-solid fa-download text-teal-600 text-sm"></i><span>نزّل تطبيق الأندرويد</span></div><span class="text-[10px] text-slate-400">APK</span>';
+      b.parentNode.insertBefore(a, b.nextSibling);
+      var m2 = document.createElement('button');
+      m2.id = 'mqfMoveRow';
+      m2.setAttribute('onclick','window.mqfMove&&window.mqfMove();try{closeMenuDropdown()}catch(e){}');
+      m2.className = 'w-full text-right px-4 py-2.5 text-xs font-bold hover:bg-slate-50 flex items-center justify-between transition border-t border-slate-100';
+      m2.innerHTML = '<div class="flex items-center gap-2.5"><i class="fa-solid fa-arrows-up-down-left-right text-amber-600 text-sm"></i><span>حرّك زر المنتدى</span></div><span class="text-[10px] text-slate-400">سحب</span>';
+      a.parentNode.insertBefore(m2, a.nextSibling);
+      var h = document.createElement('button');
+      h.id = 'mqfHideRow';
+      h.setAttribute('onclick','window.mqfToggleFab&&window.mqfToggleFab();try{closeMenuDropdown()}catch(e){}');
+      h.className = 'w-full text-right px-4 py-2.5 text-xs font-bold hover:bg-slate-50 flex items-center justify-between transition border-t border-slate-100';
+      h.innerHTML = '<div class="flex items-center gap-2.5"><i class="fa-solid fa-eye-slash text-slate-600 text-sm"></i><span id="mqfHideTxt">إخفاء زر المنتدى</span></div><span class="text-[10px] text-slate-400">زر</span>';
+      m2.parentNode.insertBefore(h, m2.nextSibling);
+      window.mqfApk = openApk;
+      window.mqfMove = enterMove;
+      window.mqfToggleFab = function(){
+        var hid = fabHidden();
+        setFabHidden(!hid);
+        toast(hid ? '✅ زر المنتدى رجع' : '🙈 اتخفي زر المنتدى — ترجعه من نفس المكان');
+      };
+      return true;
+    } catch(e){ return false; }
+  }
+  injectMenuRow();
+  setInterval(injectMenuRow, 2000);
+  window.mqfOpen = function(){ try { openPanel(); } catch(e){} };
+
+  /* ===== نزّل تطبيق الأندرويد ===== */
+  var APK_URL = 'https://hesham3182.github.io/masjeds/masjeds.apk';
+  function openApk(){
+    toast('بيفتح رابط التطبيق…');
+    try {
+      fetch(APK_URL, { method: 'HEAD', cache: 'no-store' }).then(function(r){
+        if(r && r.ok) window.open(APK_URL, '_blank');
+        else toast('ملف التطبيق مش مرفوع على السيرفر لسه');
+      }).catch(function(){ window.open(APK_URL, '_blank'); });
+    } catch(e){ try { window.open(APK_URL, '_blank'); } catch(err){} }
+  }
+  var dlBtn = $id('mqfDl');
+  if(dlBtn) dlBtn.addEventListener('click', openApk);
+
+  /* ===== العرض ===== */
+  var RX_SET = ['👍','❤️','🔥','😂','🙏','✅'];
+  function reactionsHTML(m){
+    var r = m.reactions || {}, counts = {}, mine = r[dev()] || '';
+    Object.keys(r).forEach(function(k){ var e = r[k]; if(e) counts[e] = (counts[e] || 0) + 1; });
+    var keys = Object.keys(counts);
+    if(!keys.length) return '';
+    var html = '<div class="mqf-rx">';
+    keys.forEach(function(e){
+      html += '<button type="button" class="mqf-rxc' + (e === mine ? ' mine' : '') + '" data-rx="' + esc(e) + '" data-rxm="' + esc(m.id) + '">' + e + ' <b>' + counts[e] + '</b></button>';
+    });
+    return html + '</div>';
+  }
+
+  function bubble(m){
+    var mine = m.dev === dev();
+    var t = '<span class="mqf-t">' + fmtTime(m.ts) + '</span>';
+    var q = '';
+    if(m.reply && m.reply.id){
+      q = '<div class="mqf-quote" data-goto="' + esc(m.reply.id) + '"><b>' + esc(m.reply.name || 'مشرف') + '</b><span>' + esc(m.reply.text || '') + '</span></div>';
+    }
+    var inner;
+    if(m.type === 'image' && m.data){
+      inner = '<div class="mqf-b mqf-media">' + q + '<img src="' + m.data + '" alt="صورة" data-full="' + esc(m.id) + '">' +
+        (m.text ? '<div class="mqf-cap">' + esc(m.text) + '</div>' : '') +
+        '<button class="mqf-save" type="button" data-save="' + esc(m.id) + '">⬇ حفظ الصورة</button>' + t + '</div>';
+    } else if(m.type === 'audio' && m.data){
+      inner = '<div class="mqf-b">' + q + '<div class="mqf-audio"><div class="mqf-arow">' + icon('mic') +
+        '<span>رسالة صوتية · ' + esc(m.dur || '0:00') + '</span></div>' +
+        '<audio controls preload="metadata" src="' + m.data + '"></audio></div>' + t + '</div>';
+    } else {
+      inner = '<div class="mqf-b">' + q + esc(m.text || '') + t + '</div>';
+    }
+    var rxRow = reactionsHTML(m);
+    var tools = '<div class="mqf-tools"><button class="mqf-del" type="button" data-react="' + esc(m.id) + '">😊 تفاعل</button>' +
+      (mine ? '<button class="mqf-del" type="button" data-del="' + esc(m.id) + '">🗑 حذف</button>' : '') + '</div>';
+    return '<div class="mqf-msg ' + (mine ? 'out' : 'in') + '" id="mqfMsg_' + esc(m.id) + '" data-id="' + esc(m.id) + '">' +
+      (mine ? '' : '<span class="mqf-who">' + esc(m.name || 'مشرف') + '</span>') + inner + rxRow + tools + '</div>';
+  }
+
+  function render(){
+    if(!S.open || !S.mid) return;
+    var mid = S.mid;
+    $id('mqfTitle').textContent = mname(mid);
+    var mo = mosqueObj(mid), n = 0;
+    try { n = Object.keys((mo && mo.sups) || {}).length; } catch(e){}
+    $id('mqfSub').textContent = 'منتدى المشرفين · ' + (n ? n + ' مشرف' : 'خاص بمسجدك');
+    if(!S.msgs.length){
+      bodyEl.innerHTML = '<div id="mqfEmpty">' + icon('chat') + 'مفيش رسائل لسه في منتدى ' + esc(mname(mid)) +
+        '.<br>ابعت أول رسالة للمشرفين.</div>';
+      return;
+    }
+    var html = '', lastDay = '';
+    S.msgs.forEach(function(m){
+      var d = fmtDay(m.ts);
+      if(d !== lastDay){ html += '<div class="mqf-day"><span>' + d + '</span></div>'; lastDay = d; }
+      html += bubble(m);
+    });
+    bodyEl.innerHTML = html;
+    bodyEl.scrollTop = bodyEl.scrollHeight;
+  }
+
+  function showLock(){
+    lockEl.classList.add('on');
+    bodyEl.style.display = 'none';
+    composer.style.display = 'none';
+    recBar.classList.remove('on');
+    $id('mqfTitle').textContent = 'منتدى المشرفين';
+    $id('mqfSub').textContent = 'للمشرفين بس';
+  }
+  function showChat(){
+    lockEl.classList.remove('on');
+    bodyEl.style.display = 'flex';
+    composer.style.display = 'flex';
+  }
+
+  function openPanel(){
+    var mid = curMid();
+    if(!mid || !authed(mid)){ return; }
+    S.open = true;
+    showChat();
+    if(S.attachedMid !== mid) attach(mid);
+    render();
+    sheet.classList.add('on'); sheet.setAttribute('aria-hidden','false');
+    back.classList.add('on');
+    document.body.style.overflow = 'hidden'; bodyLockedByUs = true;
+    setSeen(mid); paintBadge(0);
+    setTimeout(function(){ bodyEl.scrollTop = bodyEl.scrollHeight; }, 40);
+  }
+  function closePanel(){
+    S.open = false;
+    sheet.classList.remove('on'); sheet.setAttribute('aria-hidden','true');
+    back.classList.remove('on');
+    if(bodyLockedByUs){ document.body.style.overflow = ''; bodyLockedByUs = false; }
+    menu.classList.remove('on');
+    try { hideRx(); } catch(e){}
+    if(S.rec) cancelRec();
+  }
+  var pressT = null, longPressed = false, suppressClick = false;
+  var moveMode = false, g = null;
+  var FAB_SIZE = 46, EDGE = 6, LONG_MS = 600;
+  var fabX = 0, fabY = 0, rafId = 0, pendX = 0, pendY = 0;
+
+  /* ===== قياسات ===== */
+  var probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none';
+  document.body.appendChild(probe);
+  function insets(){
+    try { var cs = getComputedStyle(probe); return { top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0 }; }
+    catch(e){ return { top: 0, bottom: 0 }; }
+  }
+  function vw(){ try { return (window.visualViewport && window.visualViewport.width) || window.innerWidth; } catch(e){ return window.innerWidth; } }
+  function vh(){ try { return (window.visualViewport && window.visualViewport.height) || window.innerHeight; } catch(e){ return window.innerHeight; } }
+  function bounds(){
+    var i = insets();
+    return {
+      minX: EDGE, maxX: Math.max(EDGE, vw() - FAB_SIZE - EDGE),
+      minY: i.top + 56, maxY: Math.max(i.top + 60, vh() - FAB_SIZE - Math.max(i.bottom, 0) - 10)
+    };
+  }
+  function clampX(x){ var b = bounds(); return Math.min(Math.max(b.minX, x), b.maxX); }
+  function clampY(y){ var b = bounds(); return Math.min(Math.max(b.minY, y), b.maxY); }
+
+  /* ===== التحريك بـtransform + rAF ===== */
+  function applyPos(x, y){
+    fabX = x; fabY = y;
+    fab.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)';
+  }
+  function schedulePos(x, y){
+    pendX = x; pendY = y;
+    if(rafId) return;
+    rafId = requestAnimationFrame(function(){ rafId = 0; applyPos(pendX, pendY); });
+  }
+  function flushPos(){
+    if(!rafId) return;
+    try { cancelAnimationFrame(rafId); } catch(e){}
+    rafId = 0;
+    applyPos(pendX, pendY);
+  }
+  function defaultPos(){
+    var b = bounds(), i = insets();
+    return { x: b.maxX, y: Math.max(b.minY, vh() - FAB_SIZE - Math.max(i.bottom, 0) - 140) };
+  }
+  function saveFabPos(x, y){ try { localStorage.setItem('mqf_fab_pos', JSON.stringify({ l: Math.round(x), t: Math.round(y) })); } catch(e){} }
+  (function initPos(){
+    var p = null;
+    try { p = JSON.parse(localStorage.getItem('mqf_fab_pos') || 'null'); } catch(e){}
+    if(p && typeof p.l === 'number' && typeof p.t === 'number') applyPos(clampX(p.l), clampY(p.t));
+    else { var d = defaultPos(); applyPos(d.x, d.y); }
+  })();
+  function reclamp(){ applyPos(clampX(fabX), clampY(fabY)); }
+  window.addEventListener('resize', reclamp);
+  window.addEventListener('orientationchange', function(){ setTimeout(reclamp, 250); });
+  try {
+    if(window.visualViewport){
+      window.visualViewport.addEventListener('resize', reclamp);
+      window.visualViewport.addEventListener('scroll', reclamp);
+    }
+  } catch(e){}
+
+  /* ===== وضع التحريك ===== */
+  var cancelMove = document.createElement('button');
+  cancelMove.id = 'mqfCancelMove';
+  cancelMove.type = 'button';
+  cancelMove.textContent = '✕ إلغاء تحريك الزر';
+  document.body.appendChild(cancelMove);
+
+  function enterMove(){
+    if(moveMode) return;
+    try { if(fabHidden()) setFabHidden(false); } catch(e){}
+    moveMode = true;
+    fab.classList.add('mqf-move');
+    cancelMove.style.display = 'flex';
+    toast('✋ حرّك الزر مكان ما تحب — من غير ما تشيل إيدك');
+    try { if(navigator.vibrate) navigator.vibrate(20); } catch(e){}
+  }
+  function exitMoveUI(){
+    moveMode = false;
+    fab.classList.remove('mqf-move');
+    cancelMove.style.display = 'none';
+    g = null;
+  }
+  function snapAndExit(){
+    flushPos();
+    var mid = vw() / 2;
+    var sx = (fabX + FAB_SIZE / 2 < mid) ? EDGE : (vw() - FAB_SIZE - EDGE);
+    var sy = clampY(fabY);
+    fab.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1)';
+    applyPos(clampX(sx), sy);
+    setTimeout(function(){ fab.style.transition = ''; }, 240);
+    saveFabPos(clampX(sx), sy);
+    exitMoveUI();
+    suppressClick = true;
+    setTimeout(function(){ suppressClick = false; }, 400);
+  }
+  cancelMove.addEventListener('click', function(e){
+    e.stopPropagation();
+    saveFabPos(fabX, fabY);
+    exitMoveUI();
+  });
+
+  /* ===== اللمس: ضغط مطوّل يدخل الوضع ويكمّل بنفس الصباع ===== */
+  fab.addEventListener('touchstart', function(e){
+    if(e.touches.length !== 1) return;
+    var t = e.touches[0];
+    g = { sx: t.clientX, sy: t.clientY, ox: fabX, oy: fabY, moved: false, fired: moveMode };
+    if(moveMode){ e.preventDefault(); return; }
+    clearTimeout(pressT);
+    pressT = setTimeout(function(){
+      if(!g || g.moved) return;
+      g.fired = true;
+      g.ox = fabX; g.oy = fabY;
+      enterMove();
+    }, LONG_MS);
+    e.preventDefault();
+  }, { passive: false });
+
+  fab.addEventListener('touchmove', function(e){
+    if(!g || e.touches.length !== 1) return;
+    var t = e.touches[0];
+    var dx = t.clientX - g.sx, dy = t.clientY - g.sy;
+    if(!g.moved && (Math.abs(dx) + Math.abs(dy)) > 8) g.moved = true;
+    if(g.fired || moveMode){
+      schedulePos(clampX(g.ox + dx), clampY(g.oy + dy));
+    } else if(g.moved){
+      clearTimeout(pressT);
+    }
+    e.preventDefault();
+  }, { passive: false });
+
+  function endTouch(e){
+    clearTimeout(pressT);
+    if(!g) return;
+    var fired = g.fired || moveMode, moved = g.moved;
+    g = null;
+    if(e && e.cancelable) e.preventDefault();
+    if(fired){ snapAndExit(); return; }
+    if(!moved){ openPanel(); }
+  }
+  fab.addEventListener('touchend', endTouch, { passive: false });
+  fab.addEventListener('touchcancel', function(){ clearTimeout(pressT); if(g && (g.fired || moveMode)) snapAndExit(); else g = null; }, { passive: true });
+
+  /* ===== الماوس ===== */
+  fab.addEventListener('mousedown', function(e){
+    g = { sx: e.clientX, sy: e.clientY, ox: fabX, oy: fabY, moved: false, fired: moveMode };
+    if(moveMode) return;
+    clearTimeout(pressT);
+    pressT = setTimeout(function(){ if(g && !g.moved){ g.fired = true; g.ox = fabX; g.oy = fabY; enterMove(); } }, LONG_MS);
+  });
+  document.addEventListener('mousemove', function(e){
+    if(!g) return;
+    var dx = e.clientX - g.sx, dy = e.clientY - g.sy;
+    if(!g.moved && (Math.abs(dx) + Math.abs(dy)) > 8) g.moved = true;
+    if(g.fired || moveMode){ e.preventDefault(); schedulePos(clampX(g.ox + dx), clampY(g.oy + dy)); }
+    else if(g.moved){ clearTimeout(pressT); }
+  });
+  document.addEventListener('mouseup', function(){
+    if(!g) return;
+    var fired = g.fired || moveMode;
+    g = null;
+    clearTimeout(pressT);
+    if(fired) snapAndExit();
+  });
+
+  fab.addEventListener('click', function(e){
+    if(e.detail === 0) return;
+    if(suppressClick){ suppressClick = false; return; }
+    if(longPressed){ longPressed = false; return; }
+    openPanel();
+  });
+
+  var eye = $id('mqfEye');
+  if(eye) eye.addEventListener('click', function(){
+    var h = fabHidden(); setFabHidden(!h);
+    toast(h ? '✅ زر الشات رجع' : '🙈 زر الشات اتخفي — ترجعه من هنا أو من قائمة التطبيق');
+  });
+  $id('mqfClose').addEventListener('click', closePanel);
+  back.addEventListener('click', closePanel);
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closePanel(); });
+
+  /* ===== الرد على رسالة ===== */
+  var replyEl = $id('mqfReply'), replyName = $id('mqfReplyName'), replyText = $id('mqfReplyText');
+  function setReply(id){
+    var m = null;
+    for(var i = 0; i < S.msgs.length; i++){ if(S.msgs[i].id === id){ m = S.msgs[i]; break; } }
+    if(!m) return;
+    S.reply = {
+      id: m.id,
+      name: (m.dev === dev() ? 'أنت' : (m.name || 'مشرف')),
+      text: (m.type === 'image' ? '📷 صورة' : (m.type === 'audio' ? '🎙️ رسالة صوتية' : String(m.text || '').slice(0, 90)))
+    };
+    if(replyName) replyName.textContent = 'الرد على ' + S.reply.name;
+    if(replyText) replyText.textContent = S.reply.text;
+    if(replyEl) replyEl.classList.add('on');
+    try { input.focus(); } catch(e){}
+  }
+  function clearReply(){
+    S.reply = null;
+    if(replyEl) replyEl.classList.remove('on');
+  }
+  var replyX = $id('mqfReplyX');
+  if(replyX) replyX.addEventListener('click', clearReply);
+
+  /* سحب بالإصبع على الرسالة للرد */
+  var sw = null;
+  bodyEl.addEventListener('touchstart', function(e){
+    try {
+      var el = e.target.closest && e.target.closest('.mqf-msg');
+      if(!el || e.touches.length !== 1) return;
+      var t = e.touches[0];
+      sw = { el: el, x: t.clientX, y: t.clientY, dx: 0, active: false, id: el.getAttribute('data-id') };
+    } catch(err){}
+  }, { passive: true });
+
+  bodyEl.addEventListener('touchmove', function(e){
+    try {
+      if(!sw || e.touches.length !== 1) return;
+      var t = e.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+      if(!sw.active){
+        if(Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.3) sw.active = true;
+        else if(Math.abs(dy) > 14){ sw = null; return; }
+      }
+      if(sw.active){
+        sw.dx = dx;
+        var b = sw.el.querySelector('.mqf-b');
+        if(b){
+          var shift = Math.max(-70, Math.min(70, dx * 0.55));
+          b.style.transform = 'translateX(' + shift + 'px)';
+        }
+        if(e.cancelable) e.preventDefault();
+      }
+    } catch(err){}
+  }, { passive: false });
+
+  bodyEl.addEventListener('touchend', function(){
+    try {
+      if(!sw) return;
+      var s2 = sw; sw = null;
+      var b = s2.el.querySelector('.mqf-b');
+      if(b) b.style.transform = '';
+      if(s2.active && Math.abs(s2.dx) > 55 && s2.id) setReply(s2.id);
+    } catch(err){}
+  });
+
+  bodyEl.addEventListener('dblclick', function(e){
+    try {
+      var el = e.target.closest && e.target.closest('.mqf-msg');
+      if(el) setReply(el.getAttribute('data-id'));
+    } catch(err){}
+  });
+
+  /* ===== إرسال نص ===== */
+  function push(payload){
+    var d = db(), mid = S.mid;
+    if(!d || !mid) return Promise.reject();
+    var msg = { dev: dev(), name: myName(), ts: Date.now() };
+    for(var k in payload){ if(Object.prototype.hasOwnProperty.call(payload,k)) msg[k] = payload[k]; }
+    if(S.reply) msg.reply = { id: S.reply.id, name: S.reply.name, text: S.reply.text };
+    clearReply();
+    return d.ref('masjeds_forums/' + mid + '/messages').push(msg).catch(function(){ toast('مش قادر أبعت — اتحقق من الاتصال'); });
+  }
+  function sendText(){
+    var v = input.value.trim();
+    if(!v) return;
+    push({ type:'text', text: v.slice(0,1200) });
+    input.value = ''; input.style.height = 'auto';
+  }
+  $id('mqfSend').addEventListener('click', sendText);
+  input.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendText(); } });
+  input.addEventListener('input', function(){ input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 100) + 'px'; });
+
+  /* ===== إرفاق ===== */
+  $id('mqfPlus').addEventListener('click', function(e){ e.stopPropagation(); menu.classList.toggle('on'); });
+  document.addEventListener('click', function(e){ try { if(e.target && e.target.closest && !e.target.closest('#mqfMenu') && !e.target.closest('#mqfPlus')) menu.classList.remove('on'); } catch(err){} });
+  $id('mqfImg').addEventListener('click', function(){ menu.classList.remove('on'); $id('mqfFile').click(); });
+  $id('mqfAud').addEventListener('click', function(){ menu.classList.remove('on'); $id('mqfAudioFile').click(); });
+
+  function compress(file, maxSide, maxChars){
+    return new Promise(function(resolve, reject){
+      var fr = new FileReader();
+      fr.onload = function(){
+        var img = new Image();
+        img.onload = function(){
+          var w = img.width, h = img.height, side = maxSide, q = 0.72, out = '';
+          for(var i = 0; i < 7; i++){
+            var k = Math.min(1, side / Math.max(w, h));
+            var c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+            var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+            g.drawImage(img, 0, 0, c.width, c.height);
+            out = c.toDataURL('image/jpeg', q);
+            if(out.length <= maxChars) break;
+            side = Math.round(side * 0.78); q = Math.max(0.45, q - 0.06);
+          }
+          out.length <= maxChars ? resolve(out) : reject();
+        };
+        img.onerror = reject; img.src = fr.result;
+      };
+      fr.onerror = reject; fr.readAsDataURL(file);
+    });
+  }
+  $id('mqfFile').addEventListener('change', function(ev){
+    var f = ev.target.files && ev.target.files[0]; ev.target.value = '';
+    if(!f) return;
+    toast('جاري تجهيز الصورة…');
+    compress(f, 1050, 260000).then(function(data){
+      push({ type:'image', data: data, text: '' });
+    }).catch(function(){ toast('الصورة كبيرة أو مش مقروءة — جرّب صورة تانية'); });
+  });
+
+  function readDataURL(blob){
+    return new Promise(function(res, rej){ var fr = new FileReader(); fr.onload = function(){ res(fr.result); }; fr.onerror = rej; fr.readAsDataURL(blob); });
+  }
+  $id('mqfAudioFile').addEventListener('change', function(ev){
+    var f = ev.target.files && ev.target.files[0]; ev.target.value = '';
+    if(!f) return;
+    if(f.size > 450000){ toast('الملف الصوتي كبير — الحد ٤٥٠ كيلوبايت'); return; }
+    var a = new Audio(), url = URL.createObjectURL(f);
+    a.onloadedmetadata = function(){
+      var s = Math.round(a.duration || 0), dur = Math.floor(s/60) + ':' + pad(s%60);
+      readDataURL(f).then(function(d){ push({ type:'audio', data:d, dur:dur }); }).catch(function(){ toast('مش قادر أقرأ الملف'); });
+      URL.revokeObjectURL(url);
+    };
+    a.onerror = function(){
+      readDataURL(f).then(function(d){ push({ type:'audio', data:d, dur:'' }); }).catch(function(){ toast('مش قادر أقرأ الملف'); });
+      URL.revokeObjectURL(url);
+    };
+    a.src = url;
+  });
+
+  /* ===== تسجيل صوتي ===== */
+  function pickMime(){
+    var list = ['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];
+    for(var i=0;i<list.length;i++){ try { if(window.MediaRecorder && MediaRecorder.isTypeSupported(list[i])) return list[i]; } catch(e){} }
+    return '';
+  }
+  function startRec(){
+    if(S.rec) return;
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
+      toast('المتصفح مش بيدعم التسجيل — استخدم + وارفع ملف صوت'); return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true } }).then(function(stream){
+      var mime = pickMime(), mr;
+      try { mr = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 24000 }) : new MediaRecorder(stream); }
+      catch(e){ stream.getTracks().forEach(function(t){ t.stop(); }); toast('التسجيل مش شغال — ارفع ملف صوت من +'); return; }
+      var chunks = [];
+      mr.ondataavailable = function(e){ if(e.data && e.data.size) chunks.push(e.data); };
+      S.rec = { mr: mr, chunks: chunks, stream: stream, started: Date.now(), timer: null, auto: null };
+      mr.start();
+      recBar.classList.add('on'); composer.style.display = 'none';
+      var tt = function(){
+        if(!S.rec) return;
+        var s = Math.floor((Date.now() - S.rec.started) / 1000);
+        $id('mqfRecT').textContent = Math.floor(s/60) + ':' + pad(s%60);
+      };
+      tt(); S.rec.timer = setInterval(tt, 250);
+      S.rec.auto = setTimeout(function(){ finishRec(); }, 60000);
+    }).catch(function(err){
+      if(err && (err.name === 'NotAllowedError' || err.name === 'SecurityError' || err.name === 'NotFoundError')){ showPerm(true); }
+      else { toast('مش قادر أوصل للمايك — جرّب تاني أو ابعت ملف صوت'); }
+    });
+  }
+  function stopRecTracks(){
+    try { if(S.rec && S.rec.stream) S.rec.stream.getTracks().forEach(function(t){ t.stop(); }); } catch(e){}
+  }
+  function resetRecUI(){
+    recBar.classList.remove('on'); $id('mqfRecT').textContent = '0:00';
+    composer.style.display = 'flex';
+  }
+  function cancelRec(){
+    if(!S.rec) return;
+    var r = S.rec; S.rec = null;
+    clearInterval(r.timer); clearTimeout(r.auto);
+    try { r.mr.stop(); } catch(e){}
+    stopRecTracks(); resetRecUI();
+  }
+  function finishRec(){
+    if(!S.rec) return;
+    var r = S.rec; S.rec = null;
+    clearInterval(r.timer); clearTimeout(r.auto);
+    var secs = Math.max(1, Math.round((Date.now() - r.started) / 1000));
+    var dur = Math.floor(secs/60) + ':' + pad(secs%60);
+    var done = new Promise(function(res){ r.mr.onstop = res; });
+    try { r.mr.stop(); } catch(e){}
+    done.then(function(){
+      stopRecTracks(); resetRecUI();
+      var blob = new Blob(r.chunks, { type: r.mr.mimeType || 'audio/webm' });
+      if(!blob.size){ toast('مفيش صوت اتسجل — جرّب تاني'); return; }
+      if(blob.size > 450000){ toast('التسجيل طويل — جرّب تسجيل أقصر'); return; }
+      readDataURL(blob).then(function(d){ push({ type:'audio', data: d, dur: dur }); })
+        .catch(function(){ toast('مش قادر أحفظ التسجيل'); });
+    });
+  }
+  var permEl = $id('mqfPerm');
+  function showPerm(denied){
+    try {
+      $id('mqfPermTitle').textContent = denied ? 'الميكروفون ممنوع في المتصفح' : 'علشان تبعت رسالة صوتية';
+      $id('mqfPermText').textContent = denied
+        ? 'إذن الميكروفون مقفول للتطبيق ده، فالمتصفح مش هيسألك تاني. افتحه من إعدادات كروم وبعدين جرّب، أو ابعت ملف صوت جاهز من الجهاز.'
+        : 'عشان تقدر تسجل وتبعت فويس، التطبيق محتاج إذن الميكروفون. لما تدوس «اسمح» كروم هيطلعلك سؤال — اختار «سماح / Allow».';
+      $id('mqfPermSteps').style.display = denied ? 'block' : 'none';
+      $id('mqfPermAllow').style.display = denied ? 'none' : 'block';
+      permEl.classList.add('on');
+    } catch(e){}
+  }
+  function hidePerm(){ try { permEl.classList.remove('on'); } catch(e){} }
+  $id('mqfPermCancel').addEventListener('click', hidePerm);
+  $id('mqfPermFile').addEventListener('click', function(){ hidePerm(); $id('mqfAudioFile').click(); });
+  $id('mqfPermAllow').addEventListener('click', function(){ hidePerm(); startRec(); });
+  permEl.addEventListener('click', function(e){ if(e.target === permEl) hidePerm(); });
+
+  $id('mqfMic').addEventListener('click', function(){
+    try {
+      if(navigator.permissions && navigator.permissions.query){
+        navigator.permissions.query({ name: 'microphone' }).then(function(st){
+          if(st.state === 'granted') startRec();
+          else showPerm(st.state === 'denied');
+        }).catch(function(){ showPerm(false); });
+        return;
+      }
+    } catch(e){}
+    showPerm(false);
+  });
+  $id('mqfRecX').addEventListener('click', cancelRec);
+  $id('mqfRecS').addEventListener('click', finishRec);
+
+  /* ===== حذف / تكبير صورة ===== */
+  bodyEl.addEventListener('click', function(e){
+    var go = e.target.closest && e.target.closest('[data-goto]');
+    if(go){
+      var target = document.getElementById('mqfMsg_' + go.getAttribute('data-goto'));
+      if(target){
+        try { target.scrollIntoView({ behavior:'smooth', block:'center' }); } catch(err){ target.scrollIntoView(); }
+        target.classList.add('mqf-flash');
+        setTimeout(function(){ target.classList.remove('mqf-flash'); }, 1200);
+      }
+      return;
+    }
+    var del = e.target.closest('[data-del]');
+    if(del){
+      var id = del.getAttribute('data-del');
+      if(!id) return;
+      if(!window.confirm('تحذف الرسالة دي من المنتدى؟')) return;
+      var d = db();
+      if(d && S.mid) d.ref('masjeds_forums/' + S.mid + '/messages/' + id).remove();
+      return;
+    }
+    var rb = e.target.closest && e.target.closest('[data-react]');
+    if(rb){ showRx(rb.getAttribute('data-react')); return; }
+    var chip = e.target.closest && e.target.closest('[data-rxm]');
+    if(chip){ toggleReaction(chip.getAttribute('data-rxm'), chip.getAttribute('data-rx')); return; }
+    var sv = e.target.closest && e.target.closest('[data-save]');
+    if(sv){ saveImageById(sv.getAttribute('data-save')); return; }
+    var img = e.target.closest('#mqfBody img[data-full]');
+    if(img){
+      viewer.querySelector('img').src = img.src;
+      viewer.setAttribute('data-id', img.getAttribute('data-full') || '');
+      viewer.classList.add('on');
+    }
+  });
+
+  /* ===== رياكشن ===== */
+  var rxBar = $id('mqfRx'), rxTarget = null;
+  function showRx(id){
+    rxTarget = id;
+    if(!rxBar) return;
+    rxBar.classList.add('on');
+  }
+  function hideRx(){ if(rxBar) rxBar.classList.remove('on'); rxTarget = null; }
+
+  function toggleReaction(id, emoji){
+    var m = msgById(id);
+    if(!m) return;
+    var d = db();
+    if(!d || !S.mid){ toast('مفيش اتصال'); return; }
+    var mine = (m.reactions && m.reactions[dev()]) || '';
+    var ref = d.ref('masjeds_forums/' + S.mid + '/messages/' + id + '/reactions/' + dev());
+    try {
+      if(!emoji || mine === emoji) ref.remove();
+      else ref.set(emoji);
+    } catch(e){ toast('مش قادر أحفظ التفاعل'); }
+    hideRx();
+  }
+
+  document.addEventListener('click', function(e){
+    try {
+      if(!rxBar || !rxBar.classList.contains('on')) return;
+      if(e.target.closest && (e.target.closest('#mqfRx') || e.target.closest('[data-react]'))) return;
+      hideRx();
+    } catch(err){}
+  }, true);
+
+  if(rxBar){
+    rxBar.addEventListener('click', function(e){
+      var b = e.target.closest && e.target.closest('[data-e]');
+      if(!b || !rxTarget) return;
+      var em = b.getAttribute('data-e');
+      var id = rxTarget;
+      toggleReaction(id, em);
+    });
+  }
+
+  /* ضغطة مطوّلة على الرسالة = شريط التفاعل */
+  var lpTimer = null, lpMoved = false;
+  bodyEl.addEventListener('touchstart', function(e){
+    try {
+      var el = e.target.closest && e.target.closest('.mqf-msg');
+      if(!el || e.touches.length !== 1) return;
+      if(e.target.closest('button,audio,img')) return;
+      lpMoved = false;
+      clearTimeout(lpTimer);
+      var id = el.getAttribute('data-id');
+      lpTimer = setTimeout(function(){ if(!lpMoved && id) showRx(id); }, 500);
+    } catch(err){}
+  }, { passive: true });
+  bodyEl.addEventListener('touchmove', function(){ lpMoved = true; clearTimeout(lpTimer); }, { passive: true });
+  bodyEl.addEventListener('touchend', function(){ clearTimeout(lpTimer); }, { passive: true });
+
+  /* ===== حفظ الصورة على الجهاز ===== */
+  function msgById(id){
+    for(var i = 0; i < S.msgs.length; i++){ if(S.msgs[i].id === id) return S.msgs[i]; }
+    return null;
+  }
+  function imgName(m){
+    var d = new Date(m.ts || Date.now());
+    var p2 = function(n){ return (n < 10 ? '0' : '') + n; };
+    var stamp = d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds());
+    var ext = /^data:image\/png/i.test(String(m.data || '')) ? 'png' : 'jpg';
+    return 'masjeds-' + stamp + '.' + ext;
+  }
+  function dataToBlob(dataUrl){
+    var parts = String(dataUrl).split(',');
+    var mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
+    var bin = atob(parts[1] || '');
+    var len = bin.length, arr = new Uint8Array(len);
+    for(var i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
+  function openImageTab(m){
+    try {
+      var blob = dataToBlob(m.data);
+      var url = URL.createObjectURL(blob);
+      var w = window.open(url, '_blank');
+      if(!w){ toast('المتصفح منع فتح تاب جديد — جرّب «حفظ الصورة»'); URL.revokeObjectURL(url); return; }
+      toast('الصورة اتفتحت في تاب — اضغط مطوّل عليها ← حفظ الصورة');
+      setTimeout(function(){ try { URL.revokeObjectURL(url); } catch(e){} }, 60000);
+    } catch(e){ toast('مش قادر أفتح الصورة'); }
+  }
+  function saveImageById(id){
+    var m = msgById(id);
+    if(!m || !m.data){ toast('الصورة مش موجودة'); return; }
+    var name = imgName(m), blob, file;
+    try { blob = dataToBlob(m.data); } catch(e){ openImageTab(m); return; }
+
+    /* ١) الحفظ العادي (تنزيل) */
+    try {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ try { URL.revokeObjectURL(url); } catch(e){} }, 30000);
+      toast('اتحفظت: ' + name + ' — هتلاقيها في التنزيلات / معرض الصور');
+      return;
+    } catch(e){}
+
+    /* ٢) Web Share لو التنزيل مش متاح */
+    try {
+      file = new File([blob], name, { type: blob.type || 'image/jpeg' });
+      if(navigator.canShare && navigator.share && navigator.canShare({ files: [file] })){
+        navigator.share({ files: [file], title: name }).catch(function(){ openImageTab(m); });
+        return;
+      }
+    } catch(e){}
+
+    /* ٣) آخر حل: افتحها في تاب */
+    openImageTab(m);
+  }
+
+  var vSave = $id('mqfVSave'), vOpen = $id('mqfVOpen'), vClose = $id('mqfVClose');
+  if(vSave) vSave.addEventListener('click', function(e){ e.stopPropagation(); saveImageById(viewer.getAttribute('data-id')); });
+  if(vOpen) vOpen.addEventListener('click', function(e){ e.stopPropagation(); var m = msgById(viewer.getAttribute('data-id')); if(m) openImageTab(m); });
+  if(vClose) vClose.addEventListener('click', function(e){ e.stopPropagation(); viewer.classList.remove('on'); });
+  viewer.addEventListener('click', function(e){ if(e.target === viewer || e.target.tagName === 'IMG') viewer.classList.remove('on'); });
+
+  /* تأمين: مفيش طبقة من المنتدى تفضل قافلة الصفحة بعد الإغلاق */
+  setInterval(function(){
+    try {
+      if(S.open) return;
+      sheet.classList.remove('on'); back.classList.remove('on');
+      if(document.body.style.overflow === 'hidden' && bodyLockedByUs){ document.body.style.overflow = ''; bodyLockedByUs = false; }
+    } catch(e){}
+  }, 1500);
+
+  /* لو المستخدم خرج من المسجد والمنتدى مفتوح */
+  setInterval(function(){
+    if(S.open && S.mid && curMid() !== S.mid) closePanel();
+  }, 900);
+})();
+</script>
+
 </body>
 </html>
